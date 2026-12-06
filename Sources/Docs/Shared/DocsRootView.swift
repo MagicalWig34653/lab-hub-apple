@@ -5,6 +5,24 @@ import SwiftUI
 /// Empty shell of the "docs" app (APP-M0): checks the entered hub address with the shared `HubAddress` rules.
 /// Sign-in, scanner and inbox follow in APP-M1.
 struct DocsRootView: View {
+    /// Adaptive two-column shell (iPad, Mac, iPhone Duo unfolded); on a narrow screen only the detail column shows.
+    @State private var column: NavigationSplitViewColumn = .detail
+
+    var body: some View {
+        NavigationSplitView(preferredCompactColumn: $column) {
+            List {
+                Label("Verbindung", systemImage: "network")
+                Label("Eingang", systemImage: "tray").foregroundStyle(HubPalette.secondaryText)
+                Label("Klärstapel", systemImage: "checklist").foregroundStyle(HubPalette.secondaryText)
+            }
+            .navigationTitle("docs")
+        } detail: {
+            ConnectionView()
+        }
+    }
+}
+
+private struct ConnectionView: View {
     @State private var input = ""
     @State private var result: Result<HubAddress, HubAddress.Failure>?
 
