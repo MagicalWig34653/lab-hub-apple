@@ -1,0 +1,9 @@
+.DS_Store
+DerivedData/
+.build/
+xcuserdata/
+*.xcuserstate
+.env
+__pycache__/
+.todolino.json
+Signing.local.xcconfig

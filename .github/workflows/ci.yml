@@ -1,0 +1,90 @@
+# Apple CI (same pattern as timetrack-apple): XcodeGen drift check, Swift package tests, unsigned builds of the app schemes.
+# Runner label is configurable via the repository variable APPLE_RUNNER (e.g. a self-hosted label); default is the
+# GitHub-hosted Xcode 27 image `xcode-27`. Drafts and pull requests cancel their predecessor; main runs fully.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  project:
+    name: XcodeGen drift check
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      # Pinned: a newer XcodeGen writes the project differently. Update version and checksum together with a regenerated project.
+      - name: Install XcodeGen
+        env:
+          XCODEGEN_VERSION: "2.46.0"
+          XCODEGEN_SHA256: 4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
+          echo "$XCODEGEN_SHA256  xcodegen.zip" | shasum -a 256 -c -
+          unzip -q xcodegen.zip
+          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
+      - name: Generate the project and fail if the tracked project differs
+        run: |
+          xcodegen generate
+          git diff --exit-code -- LabHubApple.xcodeproj || {
+            echo "::error::LabHubApple.xcodeproj is out of date. Run 'xcodegen generate' and commit."
+            exit 1
+          }
+
+  packages:
+    name: Swift packages (${{ matrix.package }})
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [LabHubClient, LabHubDesign]
+    steps:
+      - uses: actions/checkout@v7
+      - name: swift test
+        working-directory: Packages/${{ matrix.package }}
+        run: swift test --build-system native
+      # visionOS and tvOS are not shipped yet; building the packages for them keeps the cut honest.
+      - name: Build for visionOS and tvOS
+        working-directory: Packages/${{ matrix.package }}
+        run: |
+          for dest in "generic/platform=visionOS Simulator" "generic/platform=tvOS Simulator"; do
+            xcodebuild -scheme ${{ matrix.package }} -destination "$dest" CODE_SIGNING_ALLOWED=NO build
+          done
+
+  build:
+    name: Build ${{ matrix.scheme }}
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scheme: DocsIOS
+            destination: generic/platform=iOS Simulator
+          - scheme: DocsMac
+            destination: platform=macOS
+          - scheme: DocsWatch
+            destination: generic/platform=watchOS Simulator
+    steps:
+      - uses: actions/checkout@v7
+      - name: xcodebuild (unsigned)
+        run: |
+          xcodebuild -project LabHubApple.xcodeproj -scheme "${{ matrix.scheme }}" -configuration Debug \
+            -destination "${{ matrix.destination }}" -derivedDataPath "$RUNNER_TEMP/derived" \
+            CODE_SIGNING_ALLOWED=NO build

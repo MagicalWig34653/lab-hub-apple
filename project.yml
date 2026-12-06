@@ -1,0 +1,114 @@
+name: LabHubApple
+options:
+  bundleIdPrefix: de.linolaske.labhub
+  developmentLanguage: de
+packages:
+  LabHubClient:
+    path: Packages/LabHubClient
+  LabHubDesign:
+    path: Packages/LabHubDesign
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    GENERATE_INFOPLIST_FILE: YES
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: J2DU2P47XW
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_EMIT_LOC_STRINGS: YES
+# App "docs" (Hub module `dms`). Further module apps (invoice) get their own targets and reuse the packages.
+# iPhone and iPad are one target (iOS), the Mac app is a native macOS target (not Catalyst), the Watch app is embedded in
+# the iOS app. A later visionOS or tvOS target reuses Sources/Docs/Shared and adds its own folder, see docs/AUFBAU.md.
+targets:
+  DocsIOS:
+    type: application
+    platform: iOS
+    deploymentTarget: "27.0"
+    sources:
+      - Sources/Docs/Shared
+    dependencies:
+      - package: LabHubClient
+      - package: LabHubDesign
+      - target: DocsWatch
+        embed: true
+    settings:
+      base:
+        # Universal purchase: iPhone, iPad and Mac share one bundle ID. The Watch app is <id>.watchkitapp.
+        PRODUCT_BUNDLE_IDENTIFIER: de.linolaske.labhub.docs
+        PRODUCT_NAME: docs
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_CFBundleDisplayName: docs
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        # Plain http only for local networks (home hub), see HubAddress.
+        INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking: YES
+        INFOPLIST_KEY_NSLocalNetworkUsageDescription: "docs verbindet sich mit deinem Hub, auch wenn er in deinem lokalen Netzwerk läuft."
+  DocsMac:
+    type: application
+    platform: macOS
+    deploymentTarget: "27.0"
+    sources:
+      - Sources/Docs/Shared
+      - Sources/Docs/Mac
+    dependencies:
+      - package: LabHubClient
+      - package: LabHubDesign
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.linolaske.labhub.docs
+        PRODUCT_NAME: docs
+        PRODUCT_MODULE_NAME: DocsMac
+        CODE_SIGN_ENTITLEMENTS: Sources/Docs/Mac/DocsMac.entitlements
+        ENABLE_APP_SANDBOX: YES
+        ENABLE_OUTGOING_NETWORK_CONNECTIONS: YES
+        ENABLE_HARDENED_RUNTIME: YES
+        INFOPLIST_KEY_CFBundleDisplayName: docs
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.productivity
+        INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
+        INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking: YES
+  DocsWatch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "27.0"
+    sources:
+      - Sources/Docs/Watch
+    dependencies:
+      - package: LabHubClient
+      - package: LabHubDesign
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.linolaske.labhub.docs.watchkitapp
+        PRODUCT_NAME: docs
+        SDKROOT: watchos
+        TARGETED_DEVICE_FAMILY: "4"
+        INFOPLIST_KEY_CFBundleDisplayName: docs
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: de.linolaske.labhub.docs
+        INFOPLIST_KEY_WKApplication: YES
+  DocsIOSUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "27.0"
+    sources: [Tests/DocsIOSUI]
+    dependencies:
+      - target: DocsIOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.linolaske.labhub.docs.uitests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  DocsIOS:
+    build:
+      targets: { DocsIOS: all }
+    test:
+      targets: [DocsIOSUITests]
+    run: { config: Debug }
+  DocsMac:
+    build:
+      targets: { DocsMac: all }
+    run: { config: Debug }
+  DocsWatch:
+    build:
+      targets: { DocsWatch: all }
+    run: { config: Debug }

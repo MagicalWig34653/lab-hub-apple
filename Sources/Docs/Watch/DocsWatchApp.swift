@@ -1,0 +1,17 @@
+import LabHubClient
+import LabHubDesign
+import SwiftUI
+
+/// Watch app of "docs" (APP-M0 shell). The "n documents to clarify" notice and the complication follow in APP-M4a.
+@main
+struct DocsWatchApp: App {
+    var body: some Scene {
+        WindowGroup {
+            VStack(spacing: 8) {
+                Text("docs").font(.headline).foregroundStyle(HubPalette.text)
+                Text("Noch nicht verbunden").font(.footnote).foregroundStyle(HubPalette.secondaryText)
+            }
+            .containerBackground(HubPalette.background, for: .navigation)
+        }
+    }
+}

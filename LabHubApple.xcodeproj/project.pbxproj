@@ -1,0 +1,740 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1A230D2B241D32D76AEB1695 /* LabHubClient in Frameworks */ = {isa = PBXBuildFile; productRef = 924EEEBCE793FC8AA237BFD0 /* LabHubClient */; };
+		3987D8D0F4726F8F4ADC9374 /* DocsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55BB5D5F7C7B46BC0F8A81C0 /* DocsApp.swift */; };
+		417CB80C98512C078F050E08 /* DocsRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE1EC53E87A914842F5D023F /* DocsRootView.swift */; };
+		61D4EE8B80F70C81ABD385FA /* LabHubDesign in Frameworks */ = {isa = PBXBuildFile; productRef = AA061F621B7A6ED41C22E794 /* LabHubDesign */; };
+		6C99AD48D40DE2644C744872 /* DocsWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DAE6763BD276AF656CD531 /* DocsWatchApp.swift */; };
+		83F7D71A1E466AA80C17BD88 /* LabHubClient in Frameworks */ = {isa = PBXBuildFile; productRef = CBBC3968216FCA6714F7AB74 /* LabHubClient */; };
+		86E96DF811ECACA87EF1EA64 /* LabHubDesign in Frameworks */ = {isa = PBXBuildFile; productRef = AC4AFB0889B5DEFE2D763350 /* LabHubDesign */; };
+		8ED629C05041EB08410A472D /* LabHubDesign in Frameworks */ = {isa = PBXBuildFile; productRef = AB905BA0AAAA08939DA3A0D6 /* LabHubDesign */; };
+		921CAA98270A31A14C230298 /* LabHubClient in Frameworks */ = {isa = PBXBuildFile; productRef = 79E13678639D4B437AFBACF5 /* LabHubClient */; };
+		936D6E10EA1F97861105CBD2 /* DocsWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 83F307B79466649CCB9E4E10 /* DocsWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A9ED6AB0629155A96A99E50E /* DocsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55BB5D5F7C7B46BC0F8A81C0 /* DocsApp.swift */; };
+		C47386268EAEB28F51DC5A9B /* DocsLaunchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD95881E65701FD293F0BB5F /* DocsLaunchUITests.swift */; };
+		C6AEE3473CF7D2DC0B8A184B /* DocsRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE1EC53E87A914842F5D023F /* DocsRootView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		8CE24150AA67A63C1B214DBA /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7CC40B19BEA75805B6356D89 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 7175FC8CDBF712984DDE97FD;
+			remoteInfo = DocsIOS;
+		};
+		EF484D0DA5C79516F3CD8C73 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7CC40B19BEA75805B6356D89 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = CC32CED25A5ADE64BEBC4DD4;
+			remoteInfo = DocsWatch;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		3180C9C12993734DCCBBF2C0 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				936D6E10EA1F97861105CBD2 /* DocsWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		36F97005826329A508C7A8E8 /* DocsMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DocsMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		370A3514CE89CCB346C6A4F3 /* DocsIOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DocsIOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		55032F1789915EC457210C3A /* DocsMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DocsMac.entitlements; sourceTree = "<group>"; };
+		55BB5D5F7C7B46BC0F8A81C0 /* DocsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsApp.swift; sourceTree = "<group>"; };
+		5A670E107C9A4A18C3562378 /* LabHubClient */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LabHubClient; path = Packages/LabHubClient; sourceTree = SOURCE_ROOT; };
+		63DAE6763BD276AF656CD531 /* DocsWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsWatchApp.swift; sourceTree = "<group>"; };
+		83F307B79466649CCB9E4E10 /* DocsWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DocsWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		88100ED32477FF71510E3E3F /* LabHubDesign */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LabHubDesign; path = Packages/LabHubDesign; sourceTree = SOURCE_ROOT; };
+		AD2B75E0E64C30D7A7C46DE8 /* DocsIOSUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DocsIOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		DD95881E65701FD293F0BB5F /* DocsLaunchUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsLaunchUITests.swift; sourceTree = "<group>"; };
+		EE1EC53E87A914842F5D023F /* DocsRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsRootView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		8C7C3747787BE480E79674FD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				83F7D71A1E466AA80C17BD88 /* LabHubClient in Frameworks */,
+				8ED629C05041EB08410A472D /* LabHubDesign in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BDF53CC7815307238F7BB73B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1A230D2B241D32D76AEB1695 /* LabHubClient in Frameworks */,
+				61D4EE8B80F70C81ABD385FA /* LabHubDesign in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F7025EE5F0794D7E98AEBB3E /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				921CAA98270A31A14C230298 /* LabHubClient in Frameworks */,
+				86E96DF811ECACA87EF1EA64 /* LabHubDesign in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		30693257F1D9D7B41EC73876 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				5A670E107C9A4A18C3562378 /* LabHubClient */,
+				88100ED32477FF71510E3E3F /* LabHubDesign */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		5E0648C9B3E4B081FECFD246 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				55BB5D5F7C7B46BC0F8A81C0 /* DocsApp.swift */,
+				EE1EC53E87A914842F5D023F /* DocsRootView.swift */,
+			);
+			name = Shared;
+			path = Sources/Docs/Shared;
+			sourceTree = "<group>";
+		};
+		65D7EE01C3F4679583D89BBF /* DocsIOSUI */ = {
+			isa = PBXGroup;
+			children = (
+				DD95881E65701FD293F0BB5F /* DocsLaunchUITests.swift */,
+			);
+			name = DocsIOSUI;
+			path = Tests/DocsIOSUI;
+			sourceTree = "<group>";
+		};
+		831C8DF51C152F156D27EF79 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				370A3514CE89CCB346C6A4F3 /* DocsIOS.app */,
+				AD2B75E0E64C30D7A7C46DE8 /* DocsIOSUITests.xctest */,
+				36F97005826329A508C7A8E8 /* DocsMac.app */,
+				83F307B79466649CCB9E4E10 /* DocsWatch.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		9DB61DA6C171E057B84369A1 /* Watch */ = {
+			isa = PBXGroup;
+			children = (
+				63DAE6763BD276AF656CD531 /* DocsWatchApp.swift */,
+			);
+			name = Watch;
+			path = Sources/Docs/Watch;
+			sourceTree = "<group>";
+		};
+		A3BFEE9E855F0C0BCCBBBC3B /* Mac */ = {
+			isa = PBXGroup;
+			children = (
+				55032F1789915EC457210C3A /* DocsMac.entitlements */,
+			);
+			name = Mac;
+			path = Sources/Docs/Mac;
+			sourceTree = "<group>";
+		};
+		FD5F7CB2E556D74ECBA645DF = {
+			isa = PBXGroup;
+			children = (
+				65D7EE01C3F4679583D89BBF /* DocsIOSUI */,
+				A3BFEE9E855F0C0BCCBBBC3B /* Mac */,
+				30693257F1D9D7B41EC73876 /* Packages */,
+				5E0648C9B3E4B081FECFD246 /* Shared */,
+				9DB61DA6C171E057B84369A1 /* Watch */,
+				831C8DF51C152F156D27EF79 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		3874EDE67E4B447F1FC46CD2 /* DocsIOSUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 34C60D91CF824448D3CB8D4A /* Build configuration list for PBXNativeTarget "DocsIOSUITests" */;
+			buildPhases = (
+				AA7566EF531FE7F564076774 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A7D8465BBFC611B20E7B1B4C /* PBXTargetDependency */,
+			);
+			name = DocsIOSUITests;
+			packageProductDependencies = (
+			);
+			productName = DocsIOSUITests;
+			productReference = AD2B75E0E64C30D7A7C46DE8 /* DocsIOSUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		7175FC8CDBF712984DDE97FD /* DocsIOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7C58D2D4CC8A852A37890390 /* Build configuration list for PBXNativeTarget "DocsIOS" */;
+			buildPhases = (
+				E7DEADBBDFB652CC0D37C8EE /* Sources */,
+				F7025EE5F0794D7E98AEBB3E /* Frameworks */,
+				3180C9C12993734DCCBBF2C0 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				6DC30C6626E69405341A6145 /* PBXTargetDependency */,
+			);
+			name = DocsIOS;
+			packageProductDependencies = (
+				79E13678639D4B437AFBACF5 /* LabHubClient */,
+				AC4AFB0889B5DEFE2D763350 /* LabHubDesign */,
+			);
+			productName = DocsIOS;
+			productReference = 370A3514CE89CCB346C6A4F3 /* DocsIOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		CC32CED25A5ADE64BEBC4DD4 /* DocsWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C08BA02FE7B9CDC78E37433C /* Build configuration list for PBXNativeTarget "DocsWatch" */;
+			buildPhases = (
+				8201E01CE11E5D9B2C2DE76E /* Sources */,
+				BDF53CC7815307238F7BB73B /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DocsWatch;
+			packageProductDependencies = (
+				924EEEBCE793FC8AA237BFD0 /* LabHubClient */,
+				AA061F621B7A6ED41C22E794 /* LabHubDesign */,
+			);
+			productName = DocsWatch;
+			productReference = 83F307B79466649CCB9E4E10 /* DocsWatch.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D5DE5D77C061CE67B6BA8663 /* DocsMac */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D9F27B6A9A6CE55A4BF44DB9 /* Build configuration list for PBXNativeTarget "DocsMac" */;
+			buildPhases = (
+				CF6BC107DB3D2D047FA4D8CD /* Sources */,
+				8C7C3747787BE480E79674FD /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = DocsMac;
+			packageProductDependencies = (
+				CBBC3968216FCA6714F7AB74 /* LabHubClient */,
+				AB905BA0AAAA08939DA3A0D6 /* LabHubDesign */,
+			);
+			productName = DocsMac;
+			productReference = 36F97005826329A508C7A8E8 /* DocsMac.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7CC40B19BEA75805B6356D89 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					3874EDE67E4B447F1FC46CD2 = {
+						DevelopmentTeam = J2DU2P47XW;
+						ProvisioningStyle = Automatic;
+						TestTargetID = 7175FC8CDBF712984DDE97FD;
+					};
+					7175FC8CDBF712984DDE97FD = {
+						DevelopmentTeam = J2DU2P47XW;
+						ProvisioningStyle = Automatic;
+					};
+					CC32CED25A5ADE64BEBC4DD4 = {
+						DevelopmentTeam = J2DU2P47XW;
+						ProvisioningStyle = Automatic;
+					};
+					D5DE5D77C061CE67B6BA8663 = {
+						DevelopmentTeam = J2DU2P47XW;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = AE581956B7BF886B37ABB39B /* Build configuration list for PBXProject "LabHubApple" */;
+			developmentRegion = de;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				de,
+			);
+			mainGroup = FD5F7CB2E556D74ECBA645DF;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				0D9F43AB39886FC6B80F4FB1 /* XCLocalSwiftPackageReference "Packages/LabHubClient" */,
+				A6F1E5D7F22D56DB1BDB8217 /* XCLocalSwiftPackageReference "Packages/LabHubDesign" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 831C8DF51C152F156D27EF79 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7175FC8CDBF712984DDE97FD /* DocsIOS */,
+				D5DE5D77C061CE67B6BA8663 /* DocsMac */,
+				CC32CED25A5ADE64BEBC4DD4 /* DocsWatch */,
+				3874EDE67E4B447F1FC46CD2 /* DocsIOSUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		8201E01CE11E5D9B2C2DE76E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				6C99AD48D40DE2644C744872 /* DocsWatchApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA7566EF531FE7F564076774 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C47386268EAEB28F51DC5A9B /* DocsLaunchUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CF6BC107DB3D2D047FA4D8CD /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A9ED6AB0629155A96A99E50E /* DocsApp.swift in Sources */,
+				C6AEE3473CF7D2DC0B8A184B /* DocsRootView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E7DEADBBDFB652CC0D37C8EE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3987D8D0F4726F8F4ADC9374 /* DocsApp.swift in Sources */,
+				417CB80C98512C078F050E08 /* DocsRootView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		6DC30C6626E69405341A6145 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = CC32CED25A5ADE64BEBC4DD4 /* DocsWatch */;
+			targetProxy = EF484D0DA5C79516F3CD8C73 /* PBXContainerItemProxy */;
+		};
+		A7D8465BBFC611B20E7B1B4C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 7175FC8CDBF712984DDE97FD /* DocsIOS */;
+			targetProxy = 8CE24150AA67A63C1B214DBA /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0F4615AB0F7FA7CB013F6416 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = docs;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking = YES;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "docs verbindet sich mit deinem Hub, auch wenn er in deinem lokalen Netzwerk läuft.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.linolaske.labhub.docs;
+				PRODUCT_NAME = docs;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		271DC1D4C7892D77E03AA4D1 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.linolaske.labhub.docs.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = DocsIOS;
+			};
+			name = Release;
+		};
+		4BD55DEABE41C2C97FA7DDE4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = docs;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = de.linolaske.labhub.docs;
+				PRODUCT_BUNDLE_IDENTIFIER = de.linolaske.labhub.docs.watchkitapp;
+				PRODUCT_NAME = docs;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Release;
+		};
+		88E56A881181B9A5A638366F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = J2DU2P47XW;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		88EC0A1A084371D7D4B3090B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Sources/Docs/Mac/DocsMac.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = docs;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.linolaske.labhub.docs;
+				PRODUCT_MODULE_NAME = DocsMac;
+				PRODUCT_NAME = docs;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		93FB0D625E7BB742583F4124 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = J2DU2P47XW;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 0.1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		996AA78DF5645A69B6C0275D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Sources/Docs/Mac/DocsMac.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = docs;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.productivity";
+				INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.linolaske.labhub.docs;
+				PRODUCT_MODULE_NAME = DocsMac;
+				PRODUCT_NAME = docs;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		BB1FCAA9898A6C6E78EEE996 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_KEY_CFBundleDisplayName = docs;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_NSAppTransportSecurity_NSAllowsLocalNetworking = YES;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "docs verbindet sich mit deinem Hub, auch wenn er in deinem lokalen Netzwerk läuft.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.linolaske.labhub.docs;
+				PRODUCT_NAME = docs;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		CBBCD4A2B59C8E02C54BD065 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = de.linolaske.labhub.docs.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = DocsIOS;
+			};
+			name = Debug;
+		};
+		FFFD6FFDE6AE3311114E4AD2 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_CFBundleDisplayName = docs;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = de.linolaske.labhub.docs;
+				PRODUCT_BUNDLE_IDENTIFIER = de.linolaske.labhub.docs.watchkitapp;
+				PRODUCT_NAME = docs;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 27.0;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		34C60D91CF824448D3CB8D4A /* Build configuration list for PBXNativeTarget "DocsIOSUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CBBCD4A2B59C8E02C54BD065 /* Debug */,
+				271DC1D4C7892D77E03AA4D1 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7C58D2D4CC8A852A37890390 /* Build configuration list for PBXNativeTarget "DocsIOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BB1FCAA9898A6C6E78EEE996 /* Debug */,
+				0F4615AB0F7FA7CB013F6416 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AE581956B7BF886B37ABB39B /* Build configuration list for PBXProject "LabHubApple" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				88E56A881181B9A5A638366F /* Debug */,
+				93FB0D625E7BB742583F4124 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C08BA02FE7B9CDC78E37433C /* Build configuration list for PBXNativeTarget "DocsWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FFFD6FFDE6AE3311114E4AD2 /* Debug */,
+				4BD55DEABE41C2C97FA7DDE4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D9F27B6A9A6CE55A4BF44DB9 /* Build configuration list for PBXNativeTarget "DocsMac" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				996AA78DF5645A69B6C0275D /* Debug */,
+				88EC0A1A084371D7D4B3090B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		0D9F43AB39886FC6B80F4FB1 /* XCLocalSwiftPackageReference "Packages/LabHubClient" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/LabHubClient;
+		};
+		A6F1E5D7F22D56DB1BDB8217 /* XCLocalSwiftPackageReference "Packages/LabHubDesign" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/LabHubDesign;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		79E13678639D4B437AFBACF5 /* LabHubClient */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LabHubClient;
+		};
+		924EEEBCE793FC8AA237BFD0 /* LabHubClient */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LabHubClient;
+		};
+		AA061F621B7A6ED41C22E794 /* LabHubDesign */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LabHubDesign;
+		};
+		AB905BA0AAAA08939DA3A0D6 /* LabHubDesign */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LabHubDesign;
+		};
+		AC4AFB0889B5DEFE2D763350 /* LabHubDesign */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LabHubDesign;
+		};
+		CBBC3968216FCA6714F7AB74 /* LabHubClient */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LabHubClient;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 7CC40B19BEA75805B6356D89 /* Project object */;
+}
