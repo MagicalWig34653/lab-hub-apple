@@ -1,26 +1,25 @@
 # Apple CI (same pattern as timetrack-apple): XcodeGen drift check, Swift package tests, unsigned builds of the app schemes.
 # Runner label is configurable via the repository variable APPLE_RUNNER (e.g. a self-hosted label); default is the
-# GitHub-hosted Xcode 27 image `xcode-27`. Drafts and pull requests cancel their predecessor; main runs fully.
+# GitHub-hosted Xcode 27 image `xcode-27`. A newer push cancels the running check of the same branch. Own branches run on push, pull_request only for forks.
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
   pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 
 jobs:
   project:
     name: XcodeGen drift check
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
     timeout-minutes: 20
     steps:
@@ -46,7 +45,7 @@ jobs:
 
   packages:
     name: Swift packages (${{ matrix.package }})
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
     timeout-minutes: 30
     strategy:
@@ -68,7 +67,7 @@ jobs:
 
   build:
     name: Build ${{ matrix.scheme }}
-    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name != github.repository)
     runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
     timeout-minutes: 60
     strategy:
@@ -88,3 +87,32 @@ jobs:
           xcodebuild -project LabHubApple.xcodeproj -scheme "${{ matrix.scheme }}" -configuration Debug \
             -destination "${{ matrix.destination }}" -derivedDataPath "$RUNNER_TEMP/derived" \
             CODE_SIGNING_ALLOWED=NO build
+
+  ui:
+    name: UI tests DocsIOS (iPhone simulator)
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test (unsigned)
+        run: |
+          xcodebuild test -project LabHubApple.xcodeproj -scheme DocsIOS \
+            -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath "$RUNNER_TEMP/dd" \
+            -resultBundlePath "$RUNNER_TEMP/result.xcresult" -collect-test-diagnostics never \
+            -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO
+      - name: Test count
+        if: ${{ !cancelled() }}
+        run: |
+          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/result.xcresult" |
+            python3 -I -c 'import json,sys; d=json.load(sys.stdin); print("App and UI tests: %s tests, %s passed, %s failed, %s skipped" % tuple(d.get(k,"?") for k in ("totalTestCount","passedTests","failedTests","skippedTests")))' |
+            tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep the result bundle of a failed run
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: result
+          path: ${{ runner.temp }}/result.xcresult
+          retention-days: 3

@@ -1,0 +1,5 @@
+# Entscheidungen
+
+| Datum | Entscheidung | Grund |
+|---|---|---|
+| 23.12.2026 | Volle Tests und Builds laufen auf GitHubs Macs bei jedem Branch-Push (pull_request nur für Forks), ohne Signierung und ohne Geheimnisse; je Branch bricht ein neuerer Push den alten Lauf ab. GitHub lässt je Konto höchstens 5 Mac-Jobs zugleich laufen. Am Mac nur noch die betroffenen Tests. `ci.yml` hat dafür zusätzlich die UI-Tests von DocsIOS. | Lino 23.12., Karte 0395B3C8. |
