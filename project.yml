@@ -26,6 +26,7 @@ targets:
     deploymentTarget: "27.0"
     sources:
       - Sources/Docs/Shared
+      - Sources/Docs/Assets.xcassets
     dependencies:
       - package: LabHubClient
       - package: LabHubDesign
@@ -51,6 +52,7 @@ targets:
     deploymentTarget: "27.0"
     sources:
       - Sources/Docs/Shared
+      - Sources/Docs/Assets.xcassets
       - Sources/Docs/Mac
     dependencies:
       - package: LabHubClient
@@ -74,6 +76,7 @@ targets:
     deploymentTarget: "27.0"
     sources:
       - Sources/Docs/Watch
+      - Sources/Docs/Assets.xcassets
     dependencies:
       - package: LabHubClient
       - package: LabHubDesign

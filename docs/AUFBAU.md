@@ -22,4 +22,4 @@ Neue Modul-App (invoice): eigene Ziele und `Sources/<Modul>`, dieselben Pakete.
 - Anzeigename „docs“ (Modulname der Produktfamilie, ROADMAP ST6). Ein längerer Store-Name ist Sache der Veröffentlichung.
 - Mindestsysteme OS 27 wie die anderen Apps; Team wie in Timetrack.
 - CI wie `timetrack-apple`: XcodeGen-Abgleich, Paket-Tests, ungesignierte Builds je App-Schema auf dem gehosteten Xcode-27-Runner (`APPLE_RUNNER` überschreibbar).
-- Kein App-Symbol, kein TestFlight, keine Veröffentlichung in M0.
+- Kein TestFlight, keine Veröffentlichung in M0. App-Symbol: `Sources/Docs/Assets.xcassets` (flaches LAB-Docs-Zeichen).

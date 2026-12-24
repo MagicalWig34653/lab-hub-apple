@@ -10,6 +10,9 @@
 		1A230D2B241D32D76AEB1695 /* LabHubClient in Frameworks */ = {isa = PBXBuildFile; productRef = 924EEEBCE793FC8AA237BFD0 /* LabHubClient */; };
 		3987D8D0F4726F8F4ADC9374 /* DocsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55BB5D5F7C7B46BC0F8A81C0 /* DocsApp.swift */; };
 		417CB80C98512C078F050E08 /* DocsRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE1EC53E87A914842F5D023F /* DocsRootView.swift */; };
+		5322DD368B86B363DB578E62 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B09C16CB372C09DD6B5B7A72 /* Assets.xcassets */; };
+		5C0FE217A1F538AE0605E9F0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B09C16CB372C09DD6B5B7A72 /* Assets.xcassets */; };
+		5CAEE86A7A31008EA645C66A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B09C16CB372C09DD6B5B7A72 /* Assets.xcassets */; };
 		61D4EE8B80F70C81ABD385FA /* LabHubDesign in Frameworks */ = {isa = PBXBuildFile; productRef = AA061F621B7A6ED41C22E794 /* LabHubDesign */; };
 		6C99AD48D40DE2644C744872 /* DocsWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DAE6763BD276AF656CD531 /* DocsWatchApp.swift */; };
 		83F7D71A1E466AA80C17BD88 /* LabHubClient in Frameworks */ = {isa = PBXBuildFile; productRef = CBBC3968216FCA6714F7AB74 /* LabHubClient */; };
@@ -63,6 +66,7 @@
 		83F307B79466649CCB9E4E10 /* DocsWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DocsWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		88100ED32477FF71510E3E3F /* LabHubDesign */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LabHubDesign; path = Packages/LabHubDesign; sourceTree = SOURCE_ROOT; };
 		AD2B75E0E64C30D7A7C46DE8 /* DocsIOSUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DocsIOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B09C16CB372C09DD6B5B7A72 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DD95881E65701FD293F0BB5F /* DocsLaunchUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsLaunchUITests.swift; sourceTree = "<group>"; };
 		EE1EC53E87A914842F5D023F /* DocsRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsRootView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -126,6 +130,15 @@
 			path = Tests/DocsIOSUI;
 			sourceTree = "<group>";
 		};
+		7A2EF7BFE1F026697DAC25F9 /* Docs */ = {
+			isa = PBXGroup;
+			children = (
+				B09C16CB372C09DD6B5B7A72 /* Assets.xcassets */,
+			);
+			name = Docs;
+			path = Sources/Docs;
+			sourceTree = "<group>";
+		};
 		831C8DF51C152F156D27EF79 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -158,6 +171,7 @@
 		FD5F7CB2E556D74ECBA645DF = {
 			isa = PBXGroup;
 			children = (
+				7A2EF7BFE1F026697DAC25F9 /* Docs */,
 				65D7EE01C3F4679583D89BBF /* DocsIOSUI */,
 				A3BFEE9E855F0C0BCCBBBC3B /* Mac */,
 				30693257F1D9D7B41EC73876 /* Packages */,
@@ -193,6 +207,7 @@
 			buildConfigurationList = 7C58D2D4CC8A852A37890390 /* Build configuration list for PBXNativeTarget "DocsIOS" */;
 			buildPhases = (
 				E7DEADBBDFB652CC0D37C8EE /* Sources */,
+				F6C2CB7CA60B3D7B2146B776 /* Resources */,
 				F7025EE5F0794D7E98AEBB3E /* Frameworks */,
 				3180C9C12993734DCCBBF2C0 /* Embed Watch Content */,
 			);
@@ -215,6 +230,7 @@
 			buildConfigurationList = C08BA02FE7B9CDC78E37433C /* Build configuration list for PBXNativeTarget "DocsWatch" */;
 			buildPhases = (
 				8201E01CE11E5D9B2C2DE76E /* Sources */,
+				7BCD07AEEAAA37A4C27C1B38 /* Resources */,
 				BDF53CC7815307238F7BB73B /* Frameworks */,
 			);
 			buildRules = (
@@ -235,6 +251,7 @@
 			buildConfigurationList = D9F27B6A9A6CE55A4BF44DB9 /* Build configuration list for PBXNativeTarget "DocsMac" */;
 			buildPhases = (
 				CF6BC107DB3D2D047FA4D8CD /* Sources */,
+				78B76F9F7024973F99C5BEE5 /* Resources */,
 				8C7C3747787BE480E79674FD /* Frameworks */,
 			);
 			buildRules = (
@@ -303,6 +320,33 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		78B76F9F7024973F99C5BEE5 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5C0FE217A1F538AE0605E9F0 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7BCD07AEEAAA37A4C27C1B38 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5322DD368B86B363DB578E62 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F6C2CB7CA60B3D7B2146B776 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				5CAEE86A7A31008EA645C66A /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		8201E01CE11E5D9B2C2DE76E /* Sources */ = {
