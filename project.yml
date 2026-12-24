@@ -76,7 +76,6 @@ targets:
     deploymentTarget: "27.0"
     sources:
       - Sources/Docs/Watch
-      - Sources/Docs/Assets.xcassets
     dependencies:
       - package: LabHubClient
       - package: LabHubDesign

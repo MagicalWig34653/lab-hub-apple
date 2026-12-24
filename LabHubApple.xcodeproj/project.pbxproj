@@ -10,7 +10,6 @@
 		1A230D2B241D32D76AEB1695 /* LabHubClient in Frameworks */ = {isa = PBXBuildFile; productRef = 924EEEBCE793FC8AA237BFD0 /* LabHubClient */; };
 		3987D8D0F4726F8F4ADC9374 /* DocsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55BB5D5F7C7B46BC0F8A81C0 /* DocsApp.swift */; };
 		417CB80C98512C078F050E08 /* DocsRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE1EC53E87A914842F5D023F /* DocsRootView.swift */; };
-		5322DD368B86B363DB578E62 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B09C16CB372C09DD6B5B7A72 /* Assets.xcassets */; };
 		5C0FE217A1F538AE0605E9F0 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B09C16CB372C09DD6B5B7A72 /* Assets.xcassets */; };
 		5CAEE86A7A31008EA645C66A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B09C16CB372C09DD6B5B7A72 /* Assets.xcassets */; };
 		61D4EE8B80F70C81ABD385FA /* LabHubDesign in Frameworks */ = {isa = PBXBuildFile; productRef = AA061F621B7A6ED41C22E794 /* LabHubDesign */; };
@@ -21,6 +20,7 @@
 		921CAA98270A31A14C230298 /* LabHubClient in Frameworks */ = {isa = PBXBuildFile; productRef = 79E13678639D4B437AFBACF5 /* LabHubClient */; };
 		936D6E10EA1F97861105CBD2 /* DocsWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 83F307B79466649CCB9E4E10 /* DocsWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		A9ED6AB0629155A96A99E50E /* DocsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 55BB5D5F7C7B46BC0F8A81C0 /* DocsApp.swift */; };
+		B3CC9DC75CCB1550C2ED4434 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D83583A1E5E3CF58E2ED3888 /* Assets.xcassets */; };
 		C47386268EAEB28F51DC5A9B /* DocsLaunchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD95881E65701FD293F0BB5F /* DocsLaunchUITests.swift */; };
 		C6AEE3473CF7D2DC0B8A184B /* DocsRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE1EC53E87A914842F5D023F /* DocsRootView.swift */; };
 /* End PBXBuildFile section */
@@ -67,6 +67,7 @@
 		88100ED32477FF71510E3E3F /* LabHubDesign */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LabHubDesign; path = Packages/LabHubDesign; sourceTree = SOURCE_ROOT; };
 		AD2B75E0E64C30D7A7C46DE8 /* DocsIOSUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DocsIOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B09C16CB372C09DD6B5B7A72 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		D83583A1E5E3CF58E2ED3888 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DD95881E65701FD293F0BB5F /* DocsLaunchUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsLaunchUITests.swift; sourceTree = "<group>"; };
 		EE1EC53E87A914842F5D023F /* DocsRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsRootView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -153,6 +154,7 @@
 		9DB61DA6C171E057B84369A1 /* Watch */ = {
 			isa = PBXGroup;
 			children = (
+				D83583A1E5E3CF58E2ED3888 /* Assets.xcassets */,
 				63DAE6763BD276AF656CD531 /* DocsWatchApp.swift */,
 			);
 			name = Watch;
@@ -334,7 +336,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				5322DD368B86B363DB578E62 /* Assets.xcassets in Resources */,
+				B3CC9DC75CCB1550C2ED4434 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

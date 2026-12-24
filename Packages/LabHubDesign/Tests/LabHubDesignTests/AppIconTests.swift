@@ -21,12 +21,14 @@ struct AppIconTests {
     @Test func everySlotShowsTheSymbol() throws {
         var root = URL(filePath: #filePath)
         for _ in 0..<5 { root.deleteLastPathComponent() }
-        let folder = root.appending(path: "Sources/Docs/Assets.xcassets/AppIcon.appiconset")
-        let catalog = try JSONDecoder().decode(Catalog.self, from: Data(contentsOf: folder.appending(path: "Contents.json")))
+        // The Watch app has its own set: one catalog for all three leaves an unassigned image in the Mac build.
+        let shared = try images(in: root.appending(path: "Sources/Docs/Assets.xcassets/AppIcon.appiconset"))
+        let watch = try images(in: root.appending(path: "Sources/Docs/Watch/Assets.xcassets/AppIcon.appiconset"))
 
-        #expect(Set(catalog.images.map { $0.platform ?? $0.idiom }) == ["ios", "watchos", "mac"])
-        #expect(catalog.images.contains { $0.appearances?.first?.value == "dark" })
-        for image in catalog.images {
+        #expect(Set(shared.map { $0.1.platform ?? $0.1.idiom }) == ["ios", "mac"])
+        #expect(watch.map { $0.1.platform ?? $0.1.idiom } == ["watchos"])
+        #expect(shared.contains { $0.1.appearances?.first?.value == "dark" })
+        for (folder, image) in shared + watch {
             let file = folder.appending(path: try #require(image.filename))
             let source = try #require(CGImageSourceCreateWithURL(file as CFURL, nil))
             let bitmap = try #require(CGImageSourceCreateImageAtIndex(source, 0, nil))
@@ -38,6 +40,11 @@ struct AppIconTests {
             let corner = try pixel(bitmap, x: 1, y: 1)
             #expect(zip(corner, ground).allSatisfy { abs($0 - $1) <= 2 }, "\(file.lastPathComponent): \(corner)")
         }
+    }
+
+    private func images(in folder: URL) throws -> [(URL, Catalog.Image)] {
+        let data = try Data(contentsOf: folder.appending(path: "Contents.json"))
+        return try JSONDecoder().decode(Catalog.self, from: data).images.map { (folder, $0) }
     }
 
     private func pixel(_ image: CGImage, x: Int, y: Int) throws -> [Int] {
