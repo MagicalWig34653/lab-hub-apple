@@ -1,118 +1,42 @@
-# Apple CI (same pattern as timetrack-apple): XcodeGen drift check, Swift package tests, unsigned builds of the app schemes.
-# Runner label is configurable via the repository variable APPLE_RUNNER (e.g. a self-hosted label); default is the
-# GitHub-hosted Xcode 27 image `xcode-27`. A newer push cancels the running check of the same branch. Own branches run on push, pull_request only for forks.
-name: CI
-
+# Evidence branch only (HIG audit, never merged): screenshots of every state, no product test.
+name: HIG audit evidence
 on:
   push:
-    branches: ['**']
-  pull_request:
-  workflow_dispatch:
-
+    branches: ['audit/**']
 permissions:
   contents: read
-
-concurrency:
-  group: ci-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
-
 jobs:
-  project:
-    name: XcodeGen drift check
-    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name != github.repository)
-    runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v7
-      # Pinned: a newer XcodeGen writes the project differently. Update version and checksum together with a regenerated project.
-      - name: Install XcodeGen
-        env:
-          XCODEGEN_VERSION: "2.46.0"
-          XCODEGEN_SHA256: 4d9e34b62172d645eed6457cac13fc222569974098ef4ee9c3368bedf0196806
-        run: |
-          cd "$RUNNER_TEMP"
-          curl -fsSL -o xcodegen.zip "https://github.com/yonaskolb/XcodeGen/releases/download/$XCODEGEN_VERSION/xcodegen.zip"
-          echo "$XCODEGEN_SHA256  xcodegen.zip" | shasum -a 256 -c -
-          unzip -q xcodegen.zip
-          echo "$RUNNER_TEMP/xcodegen/bin" >> "$GITHUB_PATH"
-      - name: Generate the project and fail if the tracked project differs
-        run: |
-          xcodegen generate
-          git diff --exit-code -- LabHubApple.xcodeproj || {
-            echo "::error::LabHubApple.xcodeproj is out of date. Run 'xcodegen generate' and commit."
-            exit 1
-          }
-
-  packages:
-    name: Swift packages (${{ matrix.package }})
-    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name != github.repository)
-    runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        package: [LabHubClient, LabHubDesign]
-    steps:
-      - uses: actions/checkout@v7
-      - name: swift test
-        working-directory: Packages/${{ matrix.package }}
-        run: swift test --build-system native
-      # visionOS and tvOS are not shipped yet; building the packages for them keeps the cut honest.
-      - name: Build for visionOS and tvOS
-        working-directory: Packages/${{ matrix.package }}
-        run: |
-          for dest in "generic/platform=visionOS Simulator" "generic/platform=tvOS Simulator"; do
-            xcodebuild -scheme ${{ matrix.package }} -destination "$dest" CODE_SIGNING_ALLOWED=NO build
-          done
-
-  build:
-    name: Build ${{ matrix.scheme }}
-    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name != github.repository)
-    runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - scheme: DocsIOS
-            destination: generic/platform=iOS Simulator
-          - scheme: DocsMac
-            destination: platform=macOS
-          - scheme: DocsWatch
-            destination: generic/platform=watchOS Simulator
-    steps:
-      - uses: actions/checkout@v7
-      - name: xcodebuild (unsigned)
-        run: |
-          xcodebuild -project LabHubApple.xcodeproj -scheme "${{ matrix.scheme }}" -configuration Debug \
-            -destination "${{ matrix.destination }}" -derivedDataPath "$RUNNER_TEMP/derived" \
-            CODE_SIGNING_ALLOWED=NO build
-
-  ui:
-    name: UI tests DocsIOS (iPhone simulator)
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+  ios:
     runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
-      - name: Test (unsigned)
-        run: |
-          xcodebuild test -project LabHubApple.xcodeproj -scheme DocsIOS \
-            -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath "$RUNNER_TEMP/dd" \
-            -resultBundlePath "$RUNNER_TEMP/result.xcresult" -collect-test-diagnostics never \
-            -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO
-      - name: Test count
-        if: ${{ !cancelled() }}
-        run: |
-          xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/result.xcresult" |
-            python3 -I -c 'import json,sys; d=json.load(sys.stdin); print("App and UI tests: %s tests, %s passed, %s failed, %s skipped" % tuple(d.get(k,"?") for k in ("totalTestCount","passedTests","failedTests","skippedTests")))' |
-            tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Keep the result bundle of a failed run
-        if: failure()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - name: Build
+        run: xcodebuild build-for-testing -project LabHubApple.xcodeproj -scheme DocsIOS -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Walk
+        run: bash audit/sim.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
         with:
-          name: result
-          path: ${{ runner.temp }}/result.xcresult
+          name: shots-ios
+          path: ${{ runner.temp }}/shots
+          retention-days: 3
+  mac:
+    runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build
+        run: xcodebuild build -project LabHubApple.xcodeproj -scheme DocsMac -destination 'platform=macOS' -derivedDataPath "$RUNNER_TEMP/ddmac" CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Walk
+        run: bash audit/mac.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: shots-mac
+          path: ${{ runner.temp }}/shots
           retention-days: 3
