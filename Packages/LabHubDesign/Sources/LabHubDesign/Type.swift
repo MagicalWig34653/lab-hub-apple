@@ -6,7 +6,7 @@ public enum HubType {
     public static let headingFontName = "NationalPark-Bold"
 
     private static let registered: Bool = {
-        guard let url = Bundle.module.url(forResource: headingFontName, withExtension: "ttf", subdirectory: "Resources")
+        guard let url = Bundle.module.url(forResource: headingFontName, withExtension: "ttf", subdirectory: "Fonts")
         else { return false }
         return CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
     }()
