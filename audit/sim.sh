@@ -13,13 +13,13 @@ run() {
     -parallel-testing-enabled NO "$@" > "$OUT/$name-test.log" 2>&1
   echo "$name exit=$?"; grep -E "Test Case .*(passed|failed)|error:" "$OUT/$name-test.log" | head -30
 }
-ONLY="-only-testing:DocsIOSUITests/AuditUITests/testDarkStates -only-testing:DocsIOSUITests/AuditUITests/testAccessibilityAudit"
-run "$PHONE" iphone $ONLY -retry-tests-on-failure -test-iterations 2
-run "$PAD" ipad $ONLY -retry-tests-on-failure -test-iterations 2
-xcrun simctl boot "$WATCH"; xcrun simctl bootstatus "$WATCH" >/dev/null
-APP=$(find "$DD/Build/Products" -maxdepth 3 -path '*watchsimulator*' -name docs.app | head -1)
-xcrun simctl install "$WATCH" "$APP"
-xcrun simctl ui "$WATCH" content_size accessibility-extra-extra-extra-large || echo "watch content_size not supported"
-xcrun simctl launch "$WATCH" de.linolaske.labhub.docs.watchkitapp; sleep 8
-xcrun simctl io "$WATCH" screenshot "$OUT/watch-2-large-text.png"
-xcrun simctl shutdown "$WATCH"
+# XCUIDevice.appearance does not stick on a simulator that xcodebuild boots itself: boot first and set it with simctl.
+dark() {
+  local udid=$1 name=$2
+  xcrun simctl boot "$udid"; xcrun simctl bootstatus "$udid" >/dev/null
+  xcrun simctl ui "$udid" appearance dark; echo "$name appearance=$(xcrun simctl ui "$udid" appearance)"
+  run "$udid" "$name" -only-testing:DocsIOSUITests/AuditUITests/testDarkOnly -retry-tests-on-failure -test-iterations 2
+  xcrun simctl shutdown "$udid"
+}
+dark "$PHONE" iphone
+dark "$PAD" ipad

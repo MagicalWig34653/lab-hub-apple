@@ -146,4 +146,16 @@ final class AuditUITests: XCTestCase {
         } catch { log("audit \(context): failed \(error)") }
         log("audit \(context): done")
     }
+
+    /// Dark states; the appearance is set from outside with simctl.
+    func testDarkOnly() {
+        var app = launch(); shot("dark3-1-start")
+        enter(app, ""); shot("dark3-3-error-empty")
+        app = launch(); enter(app, "http://hub.example.org"); shot("dark3-4-error-http")
+        app = launch(); enter(app, "hub beispiel"); shot("dark3-5-error-invalid")
+        app = launch(); enter(app, "hub.example.org"); shot("dark3-6-ok")
+        app = launch()
+        if !app.staticTexts["Eingang"].exists { app.navigationBars.buttons.firstMatch.tap() }
+        shot("dark3-8-sidebar")
+    }
 }
