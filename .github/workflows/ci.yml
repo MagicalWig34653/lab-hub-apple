@@ -92,7 +92,7 @@ jobs:
     name: UI tests DocsIOS (iPhone simulator)
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
@@ -103,6 +103,40 @@ jobs:
             -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath "$RUNNER_TEMP/dd" \
             -resultBundlePath "$RUNNER_TEMP/result.xcresult" -collect-test-diagnostics never \
             -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO
+      - name: Connection page on iPad (screens and accessibility audit)
+        if: ${{ !cancelled() }}
+        run: |
+          xcodebuild test -project LabHubApple.xcodeproj -scheme DocsIOS \
+            -destination 'platform=iOS Simulator,name=iPad Pro 11-inch (M5)' -derivedDataPath "$RUNNER_TEMP/dd" \
+            -only-testing:DocsIOSUITests/DocsLaunchUITests/testConnectionFlowInLightDarkAndLargeText \
+            -resultBundlePath "$RUNNER_TEMP/ipad.xcresult" -collect-test-diagnostics never CODE_SIGNING_ALLOWED=NO
+      # Review pictures: the screens the UI test attached, plus the Watch app.
+      - name: Export screens
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/screens"
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/result.xcresult" --output-path "$RUNNER_TEMP/screens/iphone"
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/ipad.xcresult" --output-path "$RUNNER_TEMP/screens/ipad"
+      - name: Watch screen
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: |
+          xcodebuild -project LabHubApple.xcodeproj -scheme DocsWatch -destination 'generic/platform=watchOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/watch" CODE_SIGNING_ALLOWED=NO build -quiet
+          xcrun simctl shutdown all
+          id=$(xcrun simctl list devices available | grep -m1 'Apple Watch' | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" "$RUNNER_TEMP/watch/Build/Products/Debug-watchsimulator/docs.app"
+          xcrun simctl launch "$id" de.linolaske.labhub.docs.watchkitapp
+          sleep 20
+          xcrun simctl io "$id" screenshot "$RUNNER_TEMP/screens/watch.png"
+      - name: Upload screens
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: screens
+          path: ${{ runner.temp }}/screens
+          retention-days: 14
       - name: Test count
         if: ${{ !cancelled() }}
         run: |
