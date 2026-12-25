@@ -115,21 +115,21 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           mkdir -p "$RUNNER_TEMP/screens"
-          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/result.xcresult" --output-path "$RUNNER_TEMP/screens/iphone"
-          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/ipad.xcresult" --output-path "$RUNNER_TEMP/screens/ipad"
+          if [ -d "$RUNNER_TEMP/result.xcresult" ]; then xcrun xcresulttool export attachments --path "$RUNNER_TEMP/result.xcresult" --output-path "$RUNNER_TEMP/screens/iphone"; fi
+          if [ -d "$RUNNER_TEMP/ipad.xcresult" ]; then xcrun xcresulttool export attachments --path "$RUNNER_TEMP/ipad.xcresult" --output-path "$RUNNER_TEMP/screens/ipad"; fi
       - name: Watch screen
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: |
           xcodebuild -project LabHubApple.xcodeproj -scheme DocsWatch -destination 'generic/platform=watchOS Simulator' \
             -derivedDataPath "$RUNNER_TEMP/watch" CODE_SIGNING_ALLOWED=NO build -quiet
-          xcrun simctl shutdown all
           id=$(xcrun simctl list devices available | grep -m1 'Apple Watch' | grep -oE '[0-9A-F-]{36}')
           xcrun simctl boot "$id" && xcrun simctl bootstatus "$id" -b
           xcrun simctl install "$id" "$RUNNER_TEMP/watch/Build/Products/Debug-watchsimulator/docs.app"
           xcrun simctl launch "$id" de.linolaske.labhub.docs.watchkitapp
           sleep 20
           xcrun simctl io "$id" screenshot "$RUNNER_TEMP/screens/watch.png"
+          xcrun simctl shutdown "$id"
       - name: Upload screens
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

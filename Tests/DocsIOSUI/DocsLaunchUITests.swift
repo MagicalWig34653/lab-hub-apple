@@ -50,6 +50,19 @@ final class DocsLaunchUITests: XCTestCase {
         XCTAssertTrue(app.textFields["hub-address"].waitForExistence(timeout: 5))
     }
 
+    func testEditingTheAddressClearsTheVerdict() {
+        let app = launch()
+        let field = app.textFields["hub-address"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("hub.example.org\n")
+        XCTAssertTrue(app.staticTexts["address-ok"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        field.tap()
+        field.typeText("x")
+        XCTAssertTrue(app.staticTexts["address-ok"].waitForNonExistence(timeout: 5))
+    }
+
     /// The whole flow in every appearance, with the screens kept as attachments and audited for VoiceOver labels,
     /// hit regions, contrast, clipped text and Dynamic Type.
     func testConnectionFlowInLightDarkAndLargeText() throws {
@@ -73,6 +86,7 @@ final class DocsLaunchUITests: XCTestCase {
             field.typeText("http://hub.example.org\n")
             XCTAssertTrue(app.staticTexts["address-error"].waitForExistence(timeout: 5))
             keep("\(name)-2-error")
+            try app.performAccessibilityAudit()
 
             app.terminate()
             app.launch()
@@ -81,6 +95,7 @@ final class DocsLaunchUITests: XCTestCase {
             field.typeText("hub.example.org\n")
             XCTAssertTrue(app.staticTexts["address-ok"].waitForExistence(timeout: 5))
             keep("\(name)-3-valid")
+            try app.performAccessibilityAudit()
             app.terminate()
         }
     }

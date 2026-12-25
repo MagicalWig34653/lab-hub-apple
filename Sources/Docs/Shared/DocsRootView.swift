@@ -16,13 +16,12 @@ struct DocsRootView: View {
         NavigationSplitView(preferredCompactColumn: $column) {
             List(selection: $page) {
                 Label("Verbindung", systemImage: "network").tag(Page.connection)
-                Group {
+                Section("Folgt später") {
                     Label("Eingang", systemImage: "tray")
                     Label("Klärstapel", systemImage: "checklist")
                 }
                 .foregroundStyle(HubPalette.secondaryText)
                 .selectionDisabled()
-                .accessibilityHint("Noch nicht verfügbar")
             }
             .navigationTitle("docs")
         } detail: {
@@ -36,6 +35,7 @@ struct DocsRootView: View {
 private struct ConnectionView: View {
     @State private var input = ""
     @State private var result: Result<HubAddress, HubAddress.Failure>?
+    @FocusState private var editing: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -50,6 +50,7 @@ private struct ConnectionView: View {
                     .foregroundStyle(HubPalette.secondaryText)
                 TextField("Adresse des Hubs", text: $input)
                     .hubField()
+                    .focused($editing)
                     .autocorrectionDisabled()
                     #if os(iOS)
                     .textInputAutocapitalization(.never)
@@ -69,6 +70,11 @@ private struct ConnectionView: View {
             .frame(maxWidth: .infinity)
         }
         .background(HubPalette.background)
+        #if os(iOS)
+        .scrollDismissesKeyboard(.interactively)
+        #endif
+        // A verdict belongs to the address it was given for.
+        .onChange(of: input) { result = nil }
         .sensoryFeedback(trigger: result) { _, new in
             switch new {
             case .success: .success
@@ -94,6 +100,8 @@ private struct ConnectionView: View {
     }
 
     private func check() {
+        // The keyboard would hide the verdict with large text or in landscape.
+        editing = false
         let checked: Result<HubAddress, HubAddress.Failure>
         do { checked = .success(try HubAddress(input)) } catch let failure as HubAddress.Failure { checked = .failure(failure) } catch { checked = .failure(.invalid) }
         withAnimation(HubMotion.control(reduceMotion: reduceMotion)) { result = checked }
