@@ -13,14 +13,13 @@ run() {
     -parallel-testing-enabled NO "$@" > "$OUT/$name-test.log" 2>&1
   echo "$name exit=$?"; grep -E "Test Case .*(passed|failed)|error:" "$OUT/$name-test.log" | head -30
 }
-run "$PHONE" iphone
-run "$PAD" ipad
-xcrun simctl boot "$PHONE" 2>/dev/null; xcrun simctl bootstatus "$PHONE" >/dev/null
-xcrun simctl ui "$PHONE" increase_contrast enabled
-run "$PHONE" contrast -only-testing:DocsIOSUITests/AuditUITests/testLight -only-testing:DocsIOSUITests/AuditUITests/testDark
-xcrun simctl shutdown "$PHONE"
+ONLY="-only-testing:DocsIOSUITests/AuditUITests/testDarkStates -only-testing:DocsIOSUITests/AuditUITests/testAccessibilityAudit"
+run "$PHONE" iphone $ONLY -retry-tests-on-failure -test-iterations 2
+run "$PAD" ipad $ONLY -retry-tests-on-failure -test-iterations 2
 xcrun simctl boot "$WATCH"; xcrun simctl bootstatus "$WATCH" >/dev/null
 APP=$(find "$DD/Build/Products" -maxdepth 3 -path '*watchsimulator*' -name docs.app | head -1)
-xcrun simctl install "$WATCH" "$APP"; xcrun simctl launch "$WATCH" de.linolaske.labhub.docs.watchkitapp; sleep 8
-xcrun simctl io "$WATCH" screenshot "$OUT/watch-1-start.png"
+xcrun simctl install "$WATCH" "$APP"
+xcrun simctl ui "$WATCH" content_size accessibility-extra-extra-extra-large || echo "watch content_size not supported"
+xcrun simctl launch "$WATCH" de.linolaske.labhub.docs.watchkitapp; sleep 8
+xcrun simctl io "$WATCH" screenshot "$OUT/watch-2-large-text.png"
 xcrun simctl shutdown "$WATCH"

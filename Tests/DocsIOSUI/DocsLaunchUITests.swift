@@ -111,4 +111,39 @@ final class AuditUITests: XCTestCase {
         shot("landscape-4-error-http")
         XCUIDevice.shared.orientation = .portrait
     }
+
+    /// Dark states that the first run lost to a simulator crash; one launch per state.
+    func testDarkStates() {
+        XCUIDevice.shared.appearance = .dark
+        var app = launch(); shot("dark2-1-start")
+        app = launch(); enter(app, "http://hub.example.org"); shot("dark2-4-error-http")
+        app = launch(); enter(app, "hub beispiel"); shot("dark2-5-error-invalid")
+        app = launch(); enter(app, "hub.example.org"); shot("dark2-6-ok")
+        XCUIDevice.shared.appearance = .light
+    }
+
+    /// Apple's accessibility audit on the connection screen and on the sidebar, light and dark.
+    func testAccessibilityAudit() {
+        for (name, appearance) in [("light", XCUIDevice.Appearance.light), ("dark", XCUIDevice.Appearance.dark)] {
+            XCUIDevice.shared.appearance = appearance
+            let app = launch()
+            enter(app, "http://hub.example.org")
+            audit(app, "\(name) connection")
+            if !app.staticTexts["Eingang"].exists { app.navigationBars.buttons.firstMatch.tap() }
+            Thread.sleep(forTimeInterval: 1.0)
+            audit(app, "\(name) sidebar")
+        }
+        XCUIDevice.shared.appearance = .light
+    }
+
+    private func audit(_ app: XCUIApplication, _ context: String) {
+        log("audit \(context): start")
+        do {
+            try app.performAccessibilityAudit { issue in
+                self.log("audit \(context): \(issue.compactDescription) | \(issue.element?.label ?? issue.element?.identifier ?? "-")")
+                return true
+            }
+        } catch { log("audit \(context): failed \(error)") }
+        log("audit \(context): done")
+    }
 }
