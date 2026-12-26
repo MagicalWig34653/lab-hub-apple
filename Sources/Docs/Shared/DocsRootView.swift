@@ -12,6 +12,13 @@ struct DocsRootView: View {
     /// The selection is what lets the sidebar row lead back to the page on a narrow screen.
     @State private var page: Page? = .connection
 
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    private var narrow: Bool { sizeClass == .compact }
+    #else
+    private var narrow: Bool { false }
+    #endif
+
     var body: some View {
         NavigationSplitView(preferredCompactColumn: $column) {
             List(selection: $page) {
@@ -24,6 +31,9 @@ struct DocsRootView: View {
                 .selectionDisabled()
             }
             .tint(HubPalette.selection)
+            // Full screen on a narrow layout: lab glass like every page. Beside the page it stays system glass.
+            .scrollContentBackground(narrow ? .hidden : .automatic)
+            .background(narrow ? AnyShapeStyle(HubPalette.background) : AnyShapeStyle(.clear))
             .navigationTitle("docs")
         } detail: {
             ConnectionView()
@@ -49,7 +59,8 @@ private struct ConnectionView: View {
                     .accessibilityIdentifier("title")
                 Text("Verbinde die App mit deinem Lab Hub.")
                     .foregroundStyle(HubPalette.secondaryText)
-                TextField("Adresse des Hubs", text: $input)
+                // The system's placeholder gray is far below 4.5:1, and here it is the only visible label.
+                TextField("Adresse des Hubs", text: $input, prompt: Text("Adresse des Hubs").foregroundStyle(HubPalette.secondaryText))
                     .hubField()
                     .focused($editing)
                     .autocorrectionDisabled()

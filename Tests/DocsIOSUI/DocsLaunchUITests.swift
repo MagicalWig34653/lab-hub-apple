@@ -103,6 +103,12 @@ final class DocsLaunchUITests: XCTestCase {
             keep("\(name)-3-valid")
             try audit(app)
 
+            // The rest of a long message is reached by scrolling.
+            if name == "largest-text" {
+                app.swipeUp()
+                keep("\(name)-3-valid-scrolled")
+            }
+
             // Narrow layout only: the sidebar behind the back button.
             let back = app.navigationBars.buttons.firstMatch
             if back.exists, back.isHittable, !app.staticTexts["Verbindung"].exists {
