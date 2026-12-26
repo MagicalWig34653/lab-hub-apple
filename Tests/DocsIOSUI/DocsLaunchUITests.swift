@@ -96,6 +96,12 @@ final class DocsLaunchUITests: XCTestCase {
             let message = app.staticTexts["address-error"]
             XCTAssertTrue(message.waitForExistence(timeout: 5))
             XCUIDevice.shared.orientation = orientation
+            // The frames are only meaningful once the rotation has arrived.
+            let window = app.windows.firstMatch
+            let turned = NSPredicate { _, _ in (window.frame.width > window.frame.height) == (orientation == .landscapeLeft) }
+            if UIDevice.current.userInterfaceIdiom == .phone {
+                wait(for: [XCTNSPredicateExpectation(predicate: turned, object: nil)], timeout: 10)
+            }
             reveal(field, in: app)
             field.tap()
             let keyboard = app.keyboards.firstMatch
@@ -122,7 +128,7 @@ final class DocsLaunchUITests: XCTestCase {
             let keyboard = app.keyboards.firstMatch
             let limit = keyboard.exists ? keyboard.frame.minY : window.maxY - 20
             let frame = element.frame
-            XCTAssertTrue(frame.minX >= window.minX - 1 && frame.maxX <= window.maxX + 1, "\(element) is cut at the side")
+            XCTAssertTrue(frame.minX >= window.minX - 1 && frame.maxX <= window.maxX + 1, "\(element) \(frame) is cut at the side of \(window)")
             seenTop = seenTop || (frame.minY >= bar - 1 && frame.minY < limit)
             seenBottom = seenBottom || (frame.maxY <= limit + 1 && frame.maxY > bar)
             if seenTop && seenBottom { return }
