@@ -129,7 +129,8 @@ final class DocsLaunchUITests: XCTestCase {
             // Positive: move the content up. Small steps inside the readable area, so the keyboard stays.
             let room = limit - bar
             let wanted = seenTop ? frame.maxY - limit + 8 : frame.minY - bar - 8
-            let step = max(-room * 0.6, min(room * 0.6, wanted))
+            // A drag shorter than the pan threshold does not scroll at all; at either end the page only bounces.
+            let step = copysign(max(40, min(room * 0.6, abs(wanted))), wanted)
             // The detail column starts beside the sidebar on the iPad.
             let start = app.coordinate(withNormalizedOffset: .zero)
                 .withOffset(CGVector(dx: element.frame.midX, dy: (bar + limit) / 2 + step / 2))
@@ -175,13 +176,13 @@ final class DocsLaunchUITests: XCTestCase {
             XCTAssertTrue(field.waitForExistence(timeout: 10))
             keep("\(name)-1-empty")
             XCTAssertEqual(isDark(), name == "dark", "\(name): screen has the wrong appearance")
-            try audit(app)
+            try auditWithRetry(app)
 
             field.tap()
             field.typeText("http://hub.example.org\n")
             XCTAssertTrue(app.staticTexts["address-error"].waitForExistence(timeout: 5))
             keep("\(name)-2-error")
-            try audit(app)
+            try auditWithRetry(app)
 
             app.terminate()
             app.launch()
@@ -190,7 +191,7 @@ final class DocsLaunchUITests: XCTestCase {
             field.typeText("hub.example.org\n")
             XCTAssertTrue(app.staticTexts["address-ok"].waitForExistence(timeout: 5))
             keep("\(name)-3-valid")
-            try audit(app)
+            try auditWithRetry(app)
 
             // The rest of a long message is reached by scrolling.
             if name == "largest-text" {
@@ -204,10 +205,15 @@ final class DocsLaunchUITests: XCTestCase {
                 back.tap()
                 XCTAssertTrue(app.staticTexts["Verbindung"].waitForExistence(timeout: 5))
                 keep("\(name)-4-sidebar")
-                try audit(app)
+                try auditWithRetry(app)
             }
             app.terminate()
         }
+    }
+
+    /// On the hosted iPad simulator the audit now and then gives up before it has checked anything.
+    private func auditWithRetry(_ app: XCUIApplication) throws {
+        do { try audit(app) } catch let error as NSError where error.code == -56 { try audit(app) }
     }
 
     /// Known findings that the screens disprove; everything else fails.
