@@ -72,7 +72,7 @@ final class DocsLaunchUITests: XCTestCase {
         defer { XCUIDevice.shared.appearance = .light }
         let variants: [(String, XCUIDevice.Appearance, [String])] = [
             ("light", .light, []),
-            ("dark", .dark, []),
+            ("dark", .dark, ["-hub-dark"]),
             ("large-text", .light, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]),
             ("largest-text", .light, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]),
         ]
@@ -86,6 +86,7 @@ final class DocsLaunchUITests: XCTestCase {
             let field = app.textFields["hub-address"]
             XCTAssertTrue(field.waitForExistence(timeout: 10))
             keep("\(name)-1-empty")
+            XCTAssertEqual(isDark(), name == "dark", "\(name): screen has the wrong appearance")
             try audit(app)
 
             field.tap()
@@ -141,6 +142,19 @@ final class DocsLaunchUITests: XCTestCase {
             if !known { print("AUDIT \(issue.compactDescription): \(element?.debugDescription.prefix(200) ?? "no element")") }
             return known
         }
+    }
+
+    /// Mean brightness of the whole screen. The simulator may report an appearance switch without applying it.
+    private func isDark() -> Bool {
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                space: CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        context?.interpolationQuality = .medium
+        if let image = XCUIScreen.main.screenshot().image.cgImage {
+            context?.draw(image, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
+        return Int(pixel[0]) + Int(pixel[1]) + Int(pixel[2]) < 3 * 128
     }
 
     private func keep(_ name: String) {
