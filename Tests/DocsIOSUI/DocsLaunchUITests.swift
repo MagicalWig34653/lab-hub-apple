@@ -51,6 +51,94 @@ final class DocsLaunchUITests: XCTestCase {
         XCTAssertTrue(app.textFields["hub-address"].waitForExistence(timeout: 5))
     }
 
+    func testSidebarListsOnlyEntriesThatDoSomething() {
+        let app = launch()
+        XCTAssertTrue(app.textFields["hub-address"].waitForExistence(timeout: 10))
+        let back = app.navigationBars.buttons.firstMatch
+        if back.exists, back.isHittable, !app.staticTexts["Verbindung"].exists { back.tap() }
+        XCTAssertTrue(app.staticTexts["Verbindung"].waitForExistence(timeout: 5))
+        keep("sidebar-entries")
+        for dead in ["Eingang", "Klärstapel", "Folgt später"] {
+            XCTAssertFalse(app.staticTexts[dead].exists, "\(dead) does nothing yet")
+        }
+    }
+
+    func testAddressFieldKeepsItsLabelAndExample() {
+        let app = launch()
+        let field = app.textFields["hub-address"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        let label = app.staticTexts["address-label"]
+        let example = app.staticTexts["address-example"]
+        XCTAssertTrue(label.exists, "The field needs a label that stays")
+        XCTAssertEqual(label.label, "Adresse des Hubs")
+        XCTAssertEqual(example.label, "Beispiel: hub.beispiel.de")
+        XCTAssertEqual(field.label, "Adresse des Hubs")
+        field.tap()
+        field.typeText("hub")
+        XCTAssertTrue(label.exists)
+        XCTAssertTrue(example.exists)
+        keep("field-filled")
+    }
+
+    /// Largest text size, portrait and landscape, keyboard open: every text can be scrolled fully into the space
+    /// between the navigation bar and the keyboard, the verdict included.
+    func testLargestTextWithKeyboardKeepsEveryTextReadable() {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        for (name, orientation) in [("portrait", UIDeviceOrientation.portrait), ("landscape", .landscapeLeft)] {
+            XCUIDevice.shared.orientation = .portrait
+            let app = XCUIApplication()
+            app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+            app.launch()
+            let field = app.textFields["hub-address"]
+            XCTAssertTrue(field.waitForExistence(timeout: 10))
+            field.tap()
+            field.typeText("http://hub.example.org\n")
+            let message = app.staticTexts["address-error"]
+            XCTAssertTrue(message.waitForExistence(timeout: 5))
+            XCUIDevice.shared.orientation = orientation
+            reveal(field, in: app)
+            field.tap()
+            let keyboard = app.keyboards.firstMatch
+            XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
+            keep("keyboard-\(name)-field")
+            let texts = [app.staticTexts["title"], app.staticTexts["subtitle"], app.staticTexts["address-label"], field,
+                         app.staticTexts["address-example"], app.buttons["check-address"], message]
+            for (index, element) in texts.enumerated() {
+                reveal(element, in: app)
+                keep("keyboard-\(name)-\(index)")
+            }
+            XCTAssertTrue(keyboard.exists, "\(name): the keyboard closed while reading")
+            app.terminate()
+        }
+    }
+
+    /// Scrolls until the top and then the bottom edge of the element have been inside the readable area.
+    private func reveal(_ element: XCUIElement, in app: XCUIApplication) {
+        XCTAssertTrue(element.exists, "\(element) is missing")
+        var seenTop = false, seenBottom = false
+        for _ in 0..<30 {
+            let window = app.windows.firstMatch.frame
+            let bar = app.navigationBars.allElementsBoundByIndex.map(\.frame.maxY).max() ?? window.minY
+            let keyboard = app.keyboards.firstMatch
+            let limit = keyboard.exists ? keyboard.frame.minY : window.maxY - 20
+            let frame = element.frame
+            XCTAssertTrue(frame.minX >= window.minX - 1 && frame.maxX <= window.maxX + 1, "\(element) is cut at the side")
+            seenTop = seenTop || (frame.minY >= bar - 1 && frame.minY < limit)
+            seenBottom = seenBottom || (frame.maxY <= limit + 1 && frame.maxY > bar)
+            if seenTop && seenBottom { return }
+            // Positive: move the content up. Small steps inside the readable area, so the keyboard stays.
+            let room = limit - bar
+            let wanted = seenTop ? frame.maxY - limit + 8 : frame.minY - bar - 8
+            let step = max(-room * 0.6, min(room * 0.6, wanted))
+            // The detail column starts beside the sidebar on the iPad.
+            let start = app.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: element.frame.midX, dy: (bar + limit) / 2 + step / 2))
+            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -step)),
+                        withVelocity: .slow, thenHoldForDuration: 0.2)
+        }
+        XCTFail("\(element) cannot be scrolled fully into view")
+    }
+
     func testEditingTheAddressClearsTheVerdict() {
         let app = launch()
         let field = app.textFields["hub-address"]
@@ -125,19 +213,18 @@ final class DocsLaunchUITests: XCTestCase {
     /// Known findings that the screens disprove; everything else fails.
     /// - Text field "may be clipped": a single line scrolls instead of wrapping.
     /// - Verdict messages "may be clipped": they wrap completely up to the largest text size (see those screens).
-    /// - Sidebar rows (wide layout) "may be clipped": they wrap completely up to the largest text size; the grey
-    ///   "later" rows measure 5:1 on the sidebar glass, the selected row 4.5:1 or more (palette test).
+    /// - Sidebar row (wide layout) "may be clipped": it wraps completely up to the largest text size; the selected
+    ///   row measures 4.5:1 or more (palette test).
     /// - Contrast of the main button: the dark label on orange glass is misread (palette test: at least 4.5:1).
     private func audit(_ app: XCUIApplication) throws {
         let wrapping = ["address-ok", "address-error"]
-        let later = ["Folgt später", "Eingang", "Klärstapel"]
         try app.performAccessibilityAudit { issue in
             let element = issue.element
             let clipped = issue.auditType == .textClipped
                 && (element?.elementType == .textField || wrapping.contains(element?.identifier ?? ""))
             let label = element?.label ?? ""
-            let sidebar = (issue.auditType == .textClipped && (later + ["Verbindung"]).contains(label))
-                || (issue.auditType == .contrast && (later + ["Verbindung"]).contains(label))
+            let sidebar = (issue.auditType == .textClipped && label == "Verbindung")
+                || (issue.auditType == .contrast && label == "Verbindung")
             let known = clipped || sidebar || (issue.auditType == .contrast && element?.identifier == "check-address")
             if !known { print("AUDIT \(issue.compactDescription): \(element?.debugDescription.prefix(200) ?? "no element")") }
             return known
