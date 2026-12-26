@@ -1,6 +1,7 @@
 import XCTest
 
-/// E2E of the empty shell: real app, real shared package rules (no stubs).
+/// E2E of the connection page: real app, real shared package rules (no stubs).
+@MainActor
 final class DocsLaunchUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
@@ -35,5 +36,131 @@ final class DocsLaunchUITests: XCTestCase {
         app.buttons["check-address"].tap()
         XCTAssertTrue(app.staticTexts["address-error"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["address-ok"].exists)
+    }
+
+    /// Without a selection binding the sidebar row did nothing once the user had gone back on iPhone.
+    func testSidebarLeadsBackToConnection() throws {
+        let app = launch()
+        XCTAssertTrue(app.textFields["hub-address"].waitForExistence(timeout: 10))
+        let back = app.navigationBars.buttons.firstMatch
+        try XCTSkipUnless(back.exists, "Wide layout: sidebar and page are visible together")
+        back.tap()
+        let row = app.staticTexts["Verbindung"]
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
+        row.tap()
+        XCTAssertTrue(app.textFields["hub-address"].waitForExistence(timeout: 5))
+    }
+
+    func testEditingTheAddressClearsTheVerdict() {
+        let app = launch()
+        let field = app.textFields["hub-address"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("hub.example.org\n")
+        XCTAssertTrue(app.staticTexts["address-ok"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.keyboards.firstMatch.exists)
+        field.tap()
+        field.typeText("x")
+        XCTAssertTrue(app.staticTexts["address-ok"].waitForNonExistence(timeout: 5))
+    }
+
+    /// The whole flow in every appearance, with the screens kept as attachments and audited for VoiceOver labels,
+    /// hit regions, contrast, clipped text and Dynamic Type.
+    func testConnectionFlowInLightDarkAndLargeText() throws {
+        // Every variant gets its screens and audits, also after a finding.
+        continueAfterFailure = true
+        defer { XCUIDevice.shared.appearance = .light }
+        let variants: [(String, XCUIDevice.Appearance, [String])] = [
+            ("light", .light, []),
+            ("dark", .dark, ["-hub-dark"]),
+            ("large-text", .light, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]),
+            ("largest-text", .light, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]),
+        ]
+        for (name, appearance, arguments) in variants {
+            XCUIDevice.shared.appearance = appearance
+            let app = XCUIApplication()
+            app.launchArguments = arguments
+            app.launch()
+            // A fresh iPad simulator ignores the appearance set before the launch.
+            XCUIDevice.shared.appearance = appearance
+            let field = app.textFields["hub-address"]
+            XCTAssertTrue(field.waitForExistence(timeout: 10))
+            keep("\(name)-1-empty")
+            XCTAssertEqual(isDark(), name == "dark", "\(name): screen has the wrong appearance")
+            try audit(app)
+
+            field.tap()
+            field.typeText("http://hub.example.org\n")
+            XCTAssertTrue(app.staticTexts["address-error"].waitForExistence(timeout: 5))
+            keep("\(name)-2-error")
+            try audit(app)
+
+            app.terminate()
+            app.launch()
+            XCTAssertTrue(field.waitForExistence(timeout: 10))
+            field.tap()
+            field.typeText("hub.example.org\n")
+            XCTAssertTrue(app.staticTexts["address-ok"].waitForExistence(timeout: 5))
+            keep("\(name)-3-valid")
+            try audit(app)
+
+            // The rest of a long message is reached by scrolling.
+            if name == "largest-text" {
+                app.swipeUp()
+                keep("\(name)-3-valid-scrolled")
+            }
+
+            // Narrow layout only: the sidebar behind the back button.
+            let back = app.navigationBars.buttons.firstMatch
+            if back.exists, back.isHittable, !app.staticTexts["Verbindung"].exists {
+                back.tap()
+                XCTAssertTrue(app.staticTexts["Verbindung"].waitForExistence(timeout: 5))
+                keep("\(name)-4-sidebar")
+                try audit(app)
+            }
+            app.terminate()
+        }
+    }
+
+    /// Known findings that the screens disprove; everything else fails.
+    /// - Text field "may be clipped": a single line scrolls instead of wrapping.
+    /// - Verdict messages "may be clipped": they wrap completely up to the largest text size (see those screens).
+    /// - Sidebar rows (wide layout) "may be clipped": they wrap completely up to the largest text size; the grey
+    ///   "later" rows measure 5:1 on the sidebar glass, the selected row 4.5:1 or more (palette test).
+    /// - Contrast of the main button: the dark label on orange glass is misread (palette test: at least 4.5:1).
+    private func audit(_ app: XCUIApplication) throws {
+        let wrapping = ["address-ok", "address-error"]
+        let later = ["Folgt später", "Eingang", "Klärstapel"]
+        try app.performAccessibilityAudit { issue in
+            let element = issue.element
+            let clipped = issue.auditType == .textClipped
+                && (element?.elementType == .textField || wrapping.contains(element?.identifier ?? ""))
+            let label = element?.label ?? ""
+            let sidebar = (issue.auditType == .textClipped && (later + ["Verbindung"]).contains(label))
+                || (issue.auditType == .contrast && (later + ["Verbindung"]).contains(label))
+            let known = clipped || sidebar || (issue.auditType == .contrast && element?.identifier == "check-address")
+            if !known { print("AUDIT \(issue.compactDescription): \(element?.debugDescription.prefix(200) ?? "no element")") }
+            return known
+        }
+    }
+
+    /// Mean brightness of the whole screen. The simulator may report an appearance switch without applying it.
+    private func isDark() -> Bool {
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = CGContext(data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+                                space: CGColorSpaceCreateDeviceRGB(),
+                                bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        context?.interpolationQuality = .medium
+        if let image = XCUIScreen.main.screenshot().image.cgImage {
+            context?.draw(image, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        }
+        return Int(pixel[0]) + Int(pixel[1]) + Int(pixel[2]) < 3 * 128
+    }
+
+    private func keep(_ name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 }
