@@ -23,6 +23,7 @@ struct DocsRootView: View {
                 .foregroundStyle(HubPalette.secondaryText)
                 .selectionDisabled()
             }
+            .tint(HubPalette.selection)
             .navigationTitle("docs")
         } detail: {
             ConnectionView()

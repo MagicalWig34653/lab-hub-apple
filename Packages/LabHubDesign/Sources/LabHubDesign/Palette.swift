@@ -52,6 +52,8 @@ public enum HubPalette {
     public static let onAccent = HubColorToken(light: RGB(hex: 0x241003), dark: RGB(hex: 0x241003))
     /// Orange for text, symbols and the app tint: the fill orange is too faint for that on light backgrounds.
     public static let accentText = HubColorToken(light: RGB(hex: 0xA03F00), dark: RGB(hex: 0xFFB07A))
+    /// Fill of a selected sidebar row: the system writes white on it, which the light `accentText` of dark mode cannot carry.
+    public static let selection = HubColorToken(light: RGB(hex: 0xA03F00), dark: RGB(hex: 0xC2540A))
     public static let success = HubColorToken(light: RGB(hex: 0x0A6A55), dark: RGB(hex: 0x5BCFB2))
     public static let danger = HubColorToken(light: RGB(hex: 0xAD0F3F), dark: RGB(hex: 0xFF93AB))
     /// Teal of the glassware and the hairline of plates.

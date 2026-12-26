@@ -81,6 +81,8 @@ final class DocsLaunchUITests: XCTestCase {
             let app = XCUIApplication()
             app.launchArguments = arguments
             app.launch()
+            // A fresh iPad simulator ignores the appearance set before the launch.
+            XCUIDevice.shared.appearance = appearance
             let field = app.textFields["hub-address"]
             XCTAssertTrue(field.waitForExistence(timeout: 10))
             keep("\(name)-1-empty")
@@ -107,14 +109,20 @@ final class DocsLaunchUITests: XCTestCase {
     /// Known findings that the screens disprove; everything else fails.
     /// - Text field "may be clipped": a single line scrolls instead of wrapping.
     /// - Verdict messages "may be clipped": they wrap completely up to the largest text size (see those screens).
+    /// - Sidebar rows (wide layout) "may be clipped": they wrap completely up to the largest text size; the grey
+    ///   "later" rows measure 5:1 on the sidebar glass, the selected row 4.5:1 or more (palette test).
     /// - Contrast of the main button: the dark label on orange glass is misread (palette test: at least 4.5:1).
     private func audit(_ app: XCUIApplication) throws {
         let wrapping = ["address-ok", "address-error"]
+        let later = ["Folgt später", "Eingang", "Klärstapel"]
         try app.performAccessibilityAudit { issue in
             let element = issue.element
             let clipped = issue.auditType == .textClipped
                 && (element?.elementType == .textField || wrapping.contains(element?.identifier ?? ""))
-            let known = clipped || (issue.auditType == .contrast && element?.identifier == "check-address")
+            let label = element?.label ?? ""
+            let sidebar = (issue.auditType == .textClipped && (later + ["Verbindung"]).contains(label))
+                || (issue.auditType == .contrast && (later + ["Verbindung"]).contains(label))
+            let known = clipped || sidebar || (issue.auditType == .contrast && element?.identifier == "check-address")
             if !known { print("AUDIT \(issue.compactDescription): \(element?.debugDescription.prefix(200) ?? "no element")") }
             return known
         }

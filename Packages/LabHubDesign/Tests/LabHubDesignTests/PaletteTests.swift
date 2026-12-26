@@ -30,6 +30,13 @@ struct PaletteTests {
         #expect(HubPalette.accent.rgb(scheme).contrast(with: HubPalette.onAccent.rgb(scheme)) >= 4.5)
     }
 
+    @Test("the selection fill carries white text at 4.5:1 and stands out from the background at 3:1",
+          arguments: [HubPalette.Scheme.light, .dark])
+    func selectionFill(_ scheme: HubPalette.Scheme) {
+        #expect(HubPalette.selection.rgb(scheme).contrast(with: RGB(1, 1, 1)) >= 4.5)
+        #expect(HubPalette.selection.rgb(scheme).contrast(with: HubPalette.background.rgb(scheme)) >= 3)
+    }
+
     @Test("contrast of black on white is 21:1")
     func contrastMath() {
         #expect(abs(RGB(0, 0, 0).contrast(with: RGB(1, 1, 1)) - 21) < 0.001)
