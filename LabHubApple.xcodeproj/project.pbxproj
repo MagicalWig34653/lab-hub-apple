@@ -16,6 +16,7 @@
 		6C99AD48D40DE2644C744872 /* DocsWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DAE6763BD276AF656CD531 /* DocsWatchApp.swift */; };
 		83F7D71A1E466AA80C17BD88 /* LabHubClient in Frameworks */ = {isa = PBXBuildFile; productRef = CBBC3968216FCA6714F7AB74 /* LabHubClient */; };
 		86E96DF811ECACA87EF1EA64 /* LabHubDesign in Frameworks */ = {isa = PBXBuildFile; productRef = AC4AFB0889B5DEFE2D763350 /* LabHubDesign */; };
+		8C22549D72C5D5ED70B20B82 /* DocsMacUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5350DF11A2F8801B5A06BBD8 /* DocsMacUITests.swift */; };
 		8ED629C05041EB08410A472D /* LabHubDesign in Frameworks */ = {isa = PBXBuildFile; productRef = AB905BA0AAAA08939DA3A0D6 /* LabHubDesign */; };
 		921CAA98270A31A14C230298 /* LabHubClient in Frameworks */ = {isa = PBXBuildFile; productRef = 79E13678639D4B437AFBACF5 /* LabHubClient */; };
 		936D6E10EA1F97861105CBD2 /* DocsWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 83F307B79466649CCB9E4E10 /* DocsWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -32,6 +33,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = 7175FC8CDBF712984DDE97FD;
 			remoteInfo = DocsIOS;
+		};
+		C5AA1FECBBE85A932F05348B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 7CC40B19BEA75805B6356D89 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = D5DE5D77C061CE67B6BA8663;
+			remoteInfo = DocsMac;
 		};
 		EF484D0DA5C79516F3CD8C73 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -59,6 +67,7 @@
 /* Begin PBXFileReference section */
 		36F97005826329A508C7A8E8 /* DocsMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DocsMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		370A3514CE89CCB346C6A4F3 /* DocsIOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DocsIOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5350DF11A2F8801B5A06BBD8 /* DocsMacUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsMacUITests.swift; sourceTree = "<group>"; };
 		55032F1789915EC457210C3A /* DocsMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DocsMac.entitlements; sourceTree = "<group>"; };
 		55BB5D5F7C7B46BC0F8A81C0 /* DocsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsApp.swift; sourceTree = "<group>"; };
 		5A670E107C9A4A18C3562378 /* LabHubClient */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LabHubClient; path = Packages/LabHubClient; sourceTree = SOURCE_ROOT; };
@@ -67,6 +76,7 @@
 		88100ED32477FF71510E3E3F /* LabHubDesign */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LabHubDesign; path = Packages/LabHubDesign; sourceTree = SOURCE_ROOT; };
 		AD2B75E0E64C30D7A7C46DE8 /* DocsIOSUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DocsIOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B09C16CB372C09DD6B5B7A72 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B0DFE90EEBDC54DEB5258345 /* DocsMacUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DocsMacUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		D83583A1E5E3CF58E2ED3888 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DD95881E65701FD293F0BB5F /* DocsLaunchUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsLaunchUITests.swift; sourceTree = "<group>"; };
 		EE1EC53E87A914842F5D023F /* DocsRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsRootView.swift; sourceTree = "<group>"; };
@@ -146,6 +156,7 @@
 				370A3514CE89CCB346C6A4F3 /* DocsIOS.app */,
 				AD2B75E0E64C30D7A7C46DE8 /* DocsIOSUITests.xctest */,
 				36F97005826329A508C7A8E8 /* DocsMac.app */,
+				B0DFE90EEBDC54DEB5258345 /* DocsMacUITests.xctest */,
 				83F307B79466649CCB9E4E10 /* DocsWatch.app */,
 			);
 			name = Products;
@@ -170,11 +181,21 @@
 			path = Sources/Docs/Mac;
 			sourceTree = "<group>";
 		};
+		BCCEB9F657079BB87A530115 /* DocsMacUI */ = {
+			isa = PBXGroup;
+			children = (
+				5350DF11A2F8801B5A06BBD8 /* DocsMacUITests.swift */,
+			);
+			name = DocsMacUI;
+			path = Tests/DocsMacUI;
+			sourceTree = "<group>";
+		};
 		FD5F7CB2E556D74ECBA645DF = {
 			isa = PBXGroup;
 			children = (
 				7A2EF7BFE1F026697DAC25F9 /* Docs */,
 				65D7EE01C3F4679583D89BBF /* DocsIOSUI */,
+				BCCEB9F657079BB87A530115 /* DocsMacUI */,
 				A3BFEE9E855F0C0BCCBBBC3B /* Mac */,
 				30693257F1D9D7B41EC73876 /* Packages */,
 				5E0648C9B3E4B081FECFD246 /* Shared */,
@@ -186,6 +207,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		11F34ECAF391A7F3BDD562D8 /* DocsMacUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0D806962B2844A2F8184886A /* Build configuration list for PBXNativeTarget "DocsMacUITests" */;
+			buildPhases = (
+				462B0E08B31C5FCC80334072 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A460716B83F91FB6209D6F2B /* PBXTargetDependency */,
+			);
+			name = DocsMacUITests;
+			packageProductDependencies = (
+			);
+			productName = DocsMacUITests;
+			productReference = B0DFE90EEBDC54DEB5258345 /* DocsMacUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		3874EDE67E4B447F1FC46CD2 /* DocsIOSUITests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 34C60D91CF824448D3CB8D4A /* Build configuration list for PBXNativeTarget "DocsIOSUITests" */;
@@ -278,6 +317,11 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					11F34ECAF391A7F3BDD562D8 = {
+						DevelopmentTeam = J2DU2P47XW;
+						ProvisioningStyle = Automatic;
+						TestTargetID = D5DE5D77C061CE67B6BA8663;
+					};
 					3874EDE67E4B447F1FC46CD2 = {
 						DevelopmentTeam = J2DU2P47XW;
 						ProvisioningStyle = Automatic;
@@ -319,6 +363,7 @@
 				D5DE5D77C061CE67B6BA8663 /* DocsMac */,
 				CC32CED25A5ADE64BEBC4DD4 /* DocsWatch */,
 				3874EDE67E4B447F1FC46CD2 /* DocsIOSUITests */,
+				11F34ECAF391A7F3BDD562D8 /* DocsMacUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -351,6 +396,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		462B0E08B31C5FCC80334072 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				8C22549D72C5D5ED70B20B82 /* DocsMacUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		8201E01CE11E5D9B2C2DE76E /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -392,6 +445,11 @@
 			isa = PBXTargetDependency;
 			target = CC32CED25A5ADE64BEBC4DD4 /* DocsWatch */;
 			targetProxy = EF484D0DA5C79516F3CD8C73 /* PBXContainerItemProxy */;
+		};
+		A460716B83F91FB6209D6F2B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = D5DE5D77C061CE67B6BA8663 /* DocsMac */;
+			targetProxy = C5AA1FECBBE85A932F05348B /* PBXContainerItemProxy */;
 		};
 		A7D8465BBFC611B20E7B1B4C /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
@@ -639,6 +697,24 @@
 			};
 			name = Debug;
 		};
+		B7FD2EFDEE4CE07E32D6EDB4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.linolaske.labhub.docs.macuitests;
+				SDKROOT = macosx;
+				TEST_TARGET_NAME = DocsMac;
+			};
+			name = Debug;
+		};
 		BB1FCAA9898A6C6E78EEE996 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -681,6 +757,24 @@
 			};
 			name = Debug;
 		};
+		EE17539E83CB317605A616CC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 27.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.linolaske.labhub.docs.macuitests;
+				SDKROOT = macosx;
+				TEST_TARGET_NAME = DocsMac;
+			};
+			name = Release;
+		};
 		FFFD6FFDE6AE3311114E4AD2 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -701,6 +795,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		0D806962B2844A2F8184886A /* Build configuration list for PBXNativeTarget "DocsMacUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B7FD2EFDEE4CE07E32D6EDB4 /* Debug */,
+				EE17539E83CB317605A616CC /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		34C60D91CF824448D3CB8D4A /* Build configuration list for PBXNativeTarget "DocsIOSUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

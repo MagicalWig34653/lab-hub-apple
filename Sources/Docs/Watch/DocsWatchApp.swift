@@ -10,6 +10,10 @@ struct DocsWatchApp: App {
             VStack(spacing: 8) {
                 Text("docs").font(HubType.heading(size: 20, relativeTo: .headline)).foregroundStyle(HubPalette.text)
                 Text("Noch nicht verbunden").font(.footnote).foregroundStyle(HubPalette.secondaryText)
+                Text("Die Adresse prüfst du am iPhone.")
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(HubPalette.secondaryText)
             }
             .containerBackground(HubPalette.background, for: .navigation)
         }

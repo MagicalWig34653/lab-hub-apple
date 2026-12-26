@@ -102,6 +102,17 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: de.linolaske.labhub.docs.uitests
         GENERATE_INFOPLIST_FILE: YES
+  DocsMacUITests:
+    type: bundle.ui-testing
+    platform: macOS
+    deploymentTarget: "27.0"
+    sources: [Tests/DocsMacUI]
+    dependencies:
+      - target: DocsMac
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: de.linolaske.labhub.docs.macuitests
+        GENERATE_INFOPLIST_FILE: YES
 schemes:
   DocsIOS:
     build:
@@ -112,6 +123,8 @@ schemes:
   DocsMac:
     build:
       targets: { DocsMac: all }
+    test:
+      targets: [DocsMacUITests]
     run: { config: Debug }
   DocsWatch:
     build:

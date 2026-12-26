@@ -38,6 +38,26 @@ final class DocsLaunchUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["address-ok"].exists)
     }
 
+    /// A valid address is not a connection: the verdict must say so. The attached tree is what VoiceOver reads, in order.
+    func testVerdictSaysNotConnectedAndReadingOrder() {
+        let app = launch()
+        let field = app.textFields["hub-address"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("hub.example.org\n")
+        let verdict = app.staticTexts["address-ok"]
+        XCTAssertTrue(verdict.waitForExistence(timeout: 5))
+        XCTAssertTrue(verdict.label.contains("Noch nicht verbunden"), verdict.label)
+        let expected = ["title", "intro", "hub-address", "check-address", "address-ok"]
+        let order = app.scrollViews.firstMatch.descendants(matching: .any).allElementsBoundByIndex
+            .map(\.identifier).filter(expected.contains)
+        XCTAssertEqual(order.reduce(into: [String]()) { if $0.last != $1 { $0.append($1) } }, expected)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "accessibility-tree"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
+
     /// Without a selection binding the sidebar row did nothing once the user had gone back on iPhone.
     func testSidebarLeadsBackToConnection() throws {
         let app = launch()
@@ -75,6 +95,8 @@ final class DocsLaunchUITests: XCTestCase {
             ("dark", .dark, ["-hub-dark"]),
             ("large-text", .light, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]),
             ("largest-text", .light, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]),
+            ("large-text-dark", .dark,
+             ["-hub-dark", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]),
         ]
         for (name, appearance, arguments) in variants {
             XCUIDevice.shared.appearance = appearance
@@ -86,7 +108,7 @@ final class DocsLaunchUITests: XCTestCase {
             let field = app.textFields["hub-address"]
             XCTAssertTrue(field.waitForExistence(timeout: 10))
             keep("\(name)-1-empty")
-            XCTAssertEqual(isDark(), name == "dark", "\(name): screen has the wrong appearance")
+            XCTAssertEqual(isDark(), appearance == .dark, "\(name): screen has the wrong appearance")
             try audit(app)
 
             field.tap()
