@@ -12,5 +12,8 @@ struct DocsApp: App {
                 .preferredColorScheme(ProcessInfo.processInfo.arguments.contains("-hub-dark") ? .dark : nil)
             #endif
         }
+        #if os(macOS)
+        .windowResizability(.contentMinSize)
+        #endif
     }
 }

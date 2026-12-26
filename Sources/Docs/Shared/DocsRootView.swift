@@ -21,23 +21,25 @@ struct DocsRootView: View {
 
     var body: some View {
         NavigationSplitView(preferredCompactColumn: $column) {
+            // Inbox and review stack join the list once they are built (APP-M1): no rows that do nothing.
             List(selection: $page) {
                 Label("Verbindung", systemImage: "network").tag(Page.connection)
-                Section("Folgt später") {
-                    Label("Eingang", systemImage: "tray")
-                    Label("Klärstapel", systemImage: "checklist")
-                }
-                .foregroundStyle(HubPalette.secondaryText)
-                .selectionDisabled()
             }
             .tint(HubPalette.selection)
             // Full screen on a narrow layout: lab glass like every page. Beside the page it stays system glass.
             .scrollContentBackground(narrow ? .hidden : .automatic)
             .background(narrow ? AnyShapeStyle(HubPalette.background) : AnyShapeStyle(.clear))
             .navigationTitle("docs")
+            #if os(macOS)
+            .navigationSplitViewColumnWidth(min: 180, ideal: 200)
+            #endif
         } detail: {
             ConnectionView()
         }
+        #if os(macOS)
+        // Smallest size at which the whole page fits beside the sidebar, the longest message included.
+        .frame(minWidth: 640, minHeight: 440)
+        #endif
         .onChange(of: page) { if page != nil { column = .detail } }
         .onChange(of: column) { if column == .sidebar { page = nil } }
     }
@@ -59,18 +61,19 @@ private struct ConnectionView: View {
                     .accessibilityIdentifier("title")
                 Text("Verbinde die App mit deinem Lab Hub.")
                     .foregroundStyle(HubPalette.secondaryText)
-                // The system's placeholder gray is far below 4.5:1, and here it is the only visible label.
-                TextField("Adresse des Hubs", text: $input, prompt: Text("Adresse des Hubs").foregroundStyle(HubPalette.secondaryText))
-                    .hubField()
-                    .focused($editing)
-                    .autocorrectionDisabled()
-                    #if os(iOS)
-                    .textInputAutocapitalization(.never)
-                    .keyboardType(.URL)
-                    .submitLabel(.go)
-                    #endif
-                    .onSubmit(check)
-                    .accessibilityIdentifier("hub-address")
+                    .accessibilityIdentifier("subtitle")
+                // Label and example are texts of their own: they stay while typing and wrap at large text sizes,
+                // which a placeholder does not.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Adresse des Hubs")
+                        .font(.headline)
+                        .accessibilityIdentifier("address-label")
+                    addressField
+                    Text("Beispiel: hub.beispiel.de")
+                        .font(.subheadline)
+                        .foregroundStyle(HubPalette.secondaryText)
+                        .accessibilityIdentifier("address-example")
+                }
                 Button("Adresse prüfen", action: check)
                     .hubPrimaryButton()
                     .accessibilityIdentifier("check-address")
@@ -94,6 +97,22 @@ private struct ConnectionView: View {
             case .none: nil
             }
         }
+    }
+
+    private var addressField: some View {
+        TextField("", text: $input)
+            .hubField()
+            .focused($editing)
+            .autocorrectionDisabled()
+            #if os(iOS)
+            .textInputAutocapitalization(.never)
+            .keyboardType(.URL)
+            .textContentType(.URL)
+            .submitLabel(.go)
+            #endif
+            .onSubmit(check)
+            .accessibilityLabel("Adresse des Hubs")
+            .accessibilityIdentifier("hub-address")
     }
 
     @ViewBuilder private var status: some View {
