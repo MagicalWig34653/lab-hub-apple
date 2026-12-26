@@ -102,6 +102,15 @@ final class DocsLaunchUITests: XCTestCase {
             XCTAssertTrue(app.staticTexts["address-ok"].waitForExistence(timeout: 5))
             keep("\(name)-3-valid")
             try audit(app)
+
+            // Narrow layout only: the sidebar behind the back button.
+            let back = app.navigationBars.buttons.firstMatch
+            if back.exists, back.isHittable, !app.staticTexts["Verbindung"].exists {
+                back.tap()
+                XCTAssertTrue(app.staticTexts["Verbindung"].waitForExistence(timeout: 5))
+                keep("\(name)-4-sidebar")
+                try audit(app)
+            }
             app.terminate()
         }
     }
