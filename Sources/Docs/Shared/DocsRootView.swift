@@ -5,69 +5,122 @@ import SwiftUI
 /// Empty shell of the "docs" app (APP-M0): checks the entered hub address with the shared `HubAddress` rules.
 /// Sign-in, scanner and inbox follow in APP-M1.
 struct DocsRootView: View {
+    private enum Page: Hashable { case connection }
+
     /// Adaptive two-column shell (iPad, Mac, iPhone Duo unfolded); on a narrow screen only the detail column shows.
     @State private var column: NavigationSplitViewColumn = .detail
+    /// The selection is what lets the sidebar row lead back to the page on a narrow screen.
+    @State private var page: Page? = .connection
+
+    #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    private var narrow: Bool { sizeClass == .compact }
+    #else
+    private var narrow: Bool { false }
+    #endif
 
     var body: some View {
         NavigationSplitView(preferredCompactColumn: $column) {
-            List {
-                Label("Verbindung", systemImage: "network")
-                Label("Eingang", systemImage: "tray").foregroundStyle(HubPalette.secondaryText)
-                Label("Klärstapel", systemImage: "checklist").foregroundStyle(HubPalette.secondaryText)
+            List(selection: $page) {
+                Label("Verbindung", systemImage: "network").tag(Page.connection)
+                Section("Folgt später") {
+                    Label("Eingang", systemImage: "tray")
+                    Label("Klärstapel", systemImage: "checklist")
+                }
+                .foregroundStyle(HubPalette.secondaryText)
+                .selectionDisabled()
             }
+            .tint(HubPalette.selection)
+            // Full screen on a narrow layout: lab glass like every page. Beside the page it stays system glass.
+            .scrollContentBackground(narrow ? .hidden : .automatic)
+            .background(narrow ? AnyShapeStyle(HubPalette.background) : AnyShapeStyle(.clear))
             .navigationTitle("docs")
         } detail: {
             ConnectionView()
         }
+        .onChange(of: page) { if page != nil { column = .detail } }
+        .onChange(of: column) { if column == .sidebar { page = nil } }
     }
 }
 
 private struct ConnectionView: View {
     @State private var input = ""
     @State private var result: Result<HubAddress, HubAddress.Failure>?
+    @FocusState private var editing: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Text("docs")
-                .font(.largeTitle.bold())
-                .foregroundStyle(HubPalette.text)
-                .accessibilityIdentifier("title")
-            Text("Verbinde die App mit deinem Lab Hub.")
-                .foregroundStyle(HubPalette.secondaryText)
-            TextField("Adresse des Hubs", text: $input)
-                .textFieldStyle(.roundedBorder)
-                .autocorrectionDisabled()
-                #if os(iOS)
-                .textInputAutocapitalization(.never)
-                .keyboardType(.URL)
-                #endif
-                .onSubmit(check)
-                .accessibilityIdentifier("hub-address")
-            Button("Adresse prüfen", action: check)
-                .buttonStyle(.borderedProminent)
-                .tint(HubPalette.accent)
-                .accessibilityIdentifier("check-address")
-            switch result {
-            case .none:
-                EmptyView()
-            case .success(let address):
-                Label("Adresse ist gültig: \(address.baseURL.absoluteString). Die Anmeldung kommt mit dem nächsten Schritt.", systemImage: "checkmark.circle")
-                    .foregroundStyle(HubPalette.success)
-                    .accessibilityIdentifier("address-ok")
-            case .failure(let failure):
-                Label(failure.message, systemImage: "exclamationmark.triangle")
-                    .foregroundStyle(HubPalette.danger)
-                    .accessibilityIdentifier("address-error")
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("docs")
+                    .font(HubType.pageTitle)
+                    .foregroundStyle(HubPalette.text)
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("title")
+                Text("Verbinde die App mit deinem Lab Hub.")
+                    .foregroundStyle(HubPalette.secondaryText)
+                // The system's placeholder gray is far below 4.5:1, and here it is the only visible label.
+                TextField("Adresse des Hubs", text: $input, prompt: Text("Adresse des Hubs").foregroundStyle(HubPalette.secondaryText))
+                    .hubField()
+                    .focused($editing)
+                    .autocorrectionDisabled()
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never)
+                    .keyboardType(.URL)
+                    .submitLabel(.go)
+                    #endif
+                    .onSubmit(check)
+                    .accessibilityIdentifier("hub-address")
+                Button("Adresse prüfen", action: check)
+                    .hubPrimaryButton()
+                    .accessibilityIdentifier("check-address")
+                status
             }
-            Spacer()
+            .foregroundStyle(HubPalette.text)
+            .padding()
+            .frame(maxWidth: 520, alignment: .leading)
+            .frame(maxWidth: .infinity)
         }
-        .padding()
-        .frame(maxWidth: 520, maxHeight: .infinity, alignment: .topLeading)
-        .frame(maxWidth: .infinity)
         .background(HubPalette.background)
+        #if os(iOS)
+        .scrollDismissesKeyboard(.interactively)
+        #endif
+        // A verdict belongs to the address it was given for.
+        .onChange(of: input) { result = nil }
+        .sensoryFeedback(trigger: result) { _, new in
+            switch new {
+            case .success: .success
+            case .failure: .error
+            case .none: nil
+            }
+        }
+    }
+
+    @ViewBuilder private var status: some View {
+        switch result {
+        case .none:
+            EmptyView()
+        case .success(let address):
+            Label("Adresse ist gültig: \(address.baseURL.absoluteString). Die Anmeldung kommt mit dem nächsten Schritt.", systemImage: "checkmark.circle")
+                .foregroundStyle(HubPalette.success)
+                .accessibilityIdentifier("address-ok")
+        case .failure(let failure):
+            Label(failure.message, systemImage: "exclamationmark.triangle")
+                .foregroundStyle(HubPalette.danger)
+                .accessibilityIdentifier("address-error")
+        }
     }
 
     private func check() {
-        do { result = .success(try HubAddress(input)) } catch let failure as HubAddress.Failure { result = .failure(failure) } catch { result = .failure(.invalid) }
+        // The keyboard would hide the verdict with large text or in landscape.
+        editing = false
+        let checked: Result<HubAddress, HubAddress.Failure>
+        do { checked = .success(try HubAddress(input)) } catch let failure as HubAddress.Failure { checked = .failure(failure) } catch { checked = .failure(.invalid) }
+        withAnimation(HubMotion.control(reduceMotion: reduceMotion)) { result = checked }
+        // VoiceOver does not notice new text below the button by itself.
+        switch checked {
+        case .success: AccessibilityNotification.Announcement("Adresse ist gültig.").post()
+        case .failure(let failure): AccessibilityNotification.Announcement(failure.message).post()
+        }
     }
 }

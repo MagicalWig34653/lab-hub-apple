@@ -27,22 +27,35 @@ public struct HubColorToken: ShapeStyle, Sendable {
 
     public func rgb(_ scheme: HubPalette.Scheme) -> RGB { scheme == .light ? light : dark }
 
-    public func resolve(in environment: EnvironmentValues) -> some ShapeStyle {
-        let value = rgb(environment.colorScheme == .dark ? .dark : .light)
+    public func color(_ scheme: HubPalette.Scheme) -> Color {
+        let value = rgb(scheme)
         return Color(red: value.red, green: value.green, blue: value.blue)
+    }
+
+    public func resolve(in environment: EnvironmentValues) -> some ShapeStyle {
+        color(environment.colorScheme == .dark ? .dark : .light)
     }
 }
 
-/// Shared colors of all Lab Hub module apps. Pairs used for text carry at least 4.5:1 (WCAG AA), see the tests.
+/// Shared "lab glass" colors of all Lab Hub module apps (catalogue `lab-glass`, section Apple apps).
+/// Pairs used for text carry at least 4.5:1 (WCAG AA), see the tests.
 public enum HubPalette {
     public enum Scheme: Sendable { case light, dark }
 
-    public static let background = HubColorToken(light: RGB(hex: 0xFAFAFB), dark: RGB(hex: 0x101114))
-    public static let surface = HubColorToken(light: RGB(hex: 0xF0F1F4), dark: RGB(hex: 0x1C1D22))
-    public static let text = HubColorToken(light: RGB(hex: 0x15161A), dark: RGB(hex: 0xF2F3F5))
-    public static let secondaryText = HubColorToken(light: RGB(hex: 0x555A66), dark: RGB(hex: 0xA9ADB8))
-    public static let accent = HubColorToken(light: RGB(hex: 0x0A5BD8), dark: RGB(hex: 0x2F66D8))
-    public static let onAccent = HubColorToken(light: RGB(hex: 0xFFFFFF), dark: RGB(hex: 0xFFFFFF))
-    public static let success = HubColorToken(light: RGB(hex: 0x1B7A3A), dark: RGB(hex: 0x5BD07A))
-    public static let danger = HubColorToken(light: RGB(hex: 0xB3261E), dark: RGB(hex: 0xFF8A80))
+    public static let background = HubColorToken(light: RGB(hex: 0xE6ECEC), dark: RGB(hex: 0x0B1113))
+    /// Fields and plates on the background.
+    public static let surface = HubColorToken(light: RGB(hex: 0xF9FBFB), dark: RGB(hex: 0x141D20))
+    public static let text = HubColorToken(light: RGB(hex: 0x14292D), dark: RGB(hex: 0xE9F3F3))
+    public static let secondaryText = HubColorToken(light: RGB(hex: 0x4A6066), dark: RGB(hex: 0x9FB4B8))
+    /// Orange fill of the main action. Its label is `onAccent`, never white.
+    public static let accent = HubColorToken(light: RGB(hex: 0xF4822F), dark: RGB(hex: 0xFF9A4F))
+    public static let onAccent = HubColorToken(light: RGB(hex: 0x241003), dark: RGB(hex: 0x241003))
+    /// Orange for text, symbols and the app tint: the fill orange is too faint for that on light backgrounds.
+    public static let accentText = HubColorToken(light: RGB(hex: 0xA03F00), dark: RGB(hex: 0xFFB07A))
+    /// Fill of a selected sidebar row: the system writes white on it, which the light `accentText` of dark mode cannot carry.
+    public static let selection = HubColorToken(light: RGB(hex: 0xA03F00), dark: RGB(hex: 0xC2540A))
+    public static let success = HubColorToken(light: RGB(hex: 0x0A6A55), dark: RGB(hex: 0x5BCFB2))
+    public static let danger = HubColorToken(light: RGB(hex: 0xAD0F3F), dark: RGB(hex: 0xFF93AB))
+    /// Teal of the glassware and the hairline of plates.
+    public static let glass = HubColorToken(light: RGB(hex: 0x7FA9A8), dark: RGB(hex: 0x4D7A7C))
 }

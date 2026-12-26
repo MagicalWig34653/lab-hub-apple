@@ -8,7 +8,7 @@ struct DocsWatchApp: App {
     var body: some Scene {
         WindowGroup {
             VStack(spacing: 8) {
-                Text("docs").font(.headline).foregroundStyle(HubPalette.text)
+                Text("docs").font(HubType.heading(size: 20, relativeTo: .headline)).foregroundStyle(HubPalette.text)
                 Text("Noch nicht verbunden").font(.footnote).foregroundStyle(HubPalette.secondaryText)
             }
             .containerBackground(HubPalette.background, for: .navigation)

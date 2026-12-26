@@ -7,7 +7,7 @@ Plan und Meilensteine: `docs/APP-DMS.md` im Hub-Repository (`lab-hub`). Dieses R
 | Teil | Inhalt | Plattformen |
 | --- | --- | --- |
 | `Packages/LabHubClient` | Hub-Adresse (`HubAddress`), Gerätesitzung (`DeviceSession`, `TokenStore`), Anmeldestand; ohne UI, ohne Modulbezug | iOS, macOS, watchOS, visionOS, tvOS |
-| `Packages/LabHubDesign` | Farbwerte hell/dunkel (`HubPalette`) mit Kontrastprüfung | iOS, macOS, watchOS, visionOS, tvOS |
+| `Packages/LabHubDesign` | Laborglas: Farben hell/dunkel (`HubPalette`, mit Kontrastprüfung), Schrift (`HubType`), Bewegung (`HubMotion`), Knopf und Feld | iOS, macOS, watchOS, visionOS, tvOS |
 | `Sources/Docs/Shared` | SwiftUI-App „docs“ für iPhone, iPad und Mac | iOS, macOS (später visionOS, tvOS) |
 | `Sources/Docs/Mac` | nur Mac (Entitlements, später Fenster/Menüs) | macOS |
 | `Sources/Docs/Watch` | Watch-App, in die iOS-App eingebettet | watchOS |

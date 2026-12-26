@@ -16,6 +16,8 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
     SWIFT_EMIT_LOC_STRINGS: YES
+    # Orange accent also where SwiftUI's tint does not reach (Mac sidebar), see Assets.xcassets/AccentColor.
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
 # App "docs" (Hub module `dms`). Further module apps (invoice) get their own targets and reuse the packages.
 # iPhone and iPad are one target (iOS), the Mac app is a native macOS target (not Catalyst), the Watch app is embedded in
 # the iOS app. A later visionOS or tvOS target reuses Sources/Docs/Shared and adds its own folder, see docs/AUFBAU.md.
@@ -84,6 +86,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: de.linolaske.labhub.docs.watchkitapp
         PRODUCT_NAME: docs
         SDKROOT: watchos
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
         TARGETED_DEVICE_FAMILY: "4"
         INFOPLIST_KEY_CFBundleDisplayName: docs
         INFOPLIST_KEY_WKCompanionAppBundleIdentifier: de.linolaske.labhub.docs
