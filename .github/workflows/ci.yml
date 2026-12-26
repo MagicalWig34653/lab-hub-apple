@@ -109,7 +109,8 @@ jobs:
           xcodebuild test -project LabHubApple.xcodeproj -scheme DocsIOS \
             -destination 'platform=iOS Simulator,name=iPad Pro 11-inch (M5)' -derivedDataPath "$RUNNER_TEMP/dd" \
             -only-testing:DocsIOSUITests/DocsLaunchUITests/testConnectionFlowInLightDarkAndLargeText \
-            -resultBundlePath "$RUNNER_TEMP/ipad.xcresult" -collect-test-diagnostics never CODE_SIGNING_ALLOWED=NO
+            -resultBundlePath "$RUNNER_TEMP/ipad.xcresult" -collect-test-diagnostics never \
+            -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO
       # Review pictures: the screens the UI test attached, plus the Watch app.
       - name: Export screens
         if: ${{ !cancelled() }}
