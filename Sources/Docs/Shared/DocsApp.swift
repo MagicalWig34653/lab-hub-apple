@@ -8,9 +8,16 @@ struct DocsApp: App {
             DocsRootView()
                 .tint(HubPalette.accentText)
             #if DEBUG
-                // UI tests only: the Xcode 27.1 simulator accepts XCUIDevice's dark switch without applying it.
-                .preferredColorScheme(ProcessInfo.processInfo.arguments.contains("-hub-dark") ? .dark : nil)
+                // UI tests only: simulators accept XCUIDevice's appearance switch without always applying it.
+                .preferredColorScheme(testAppearance)
             #endif
         }
     }
+
+    #if DEBUG
+    private var testAppearance: ColorScheme? {
+        let arguments = ProcessInfo.processInfo.arguments
+        return arguments.contains("-hub-dark") ? .dark : arguments.contains("-hub-light") ? .light : nil
+    }
+    #endif
 }

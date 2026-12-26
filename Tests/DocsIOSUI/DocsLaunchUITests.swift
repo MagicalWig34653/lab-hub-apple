@@ -101,7 +101,7 @@ final class DocsLaunchUITests: XCTestCase {
         for (name, appearance, arguments) in variants {
             XCUIDevice.shared.appearance = appearance
             let app = XCUIApplication()
-            app.launchArguments = arguments
+            app.launchArguments = arguments + (appearance == .light ? ["-hub-light"] : [])
             app.launch()
             // A fresh iPad simulator ignores the appearance set before the launch.
             XCUIDevice.shared.appearance = appearance
@@ -149,6 +149,7 @@ final class DocsLaunchUITests: XCTestCase {
     /// - Verdict messages "may be clipped": they wrap completely up to the largest text size (see those screens).
     /// - Sidebar rows (wide layout) "may be clipped": they wrap completely up to the largest text size; the grey
     ///   "later" rows measure 5:1 on the sidebar glass, the selected row 4.5:1 or more (palette test).
+    /// - Contrast of a verdict that reaches below the screen: there are no pixels to measure (palette test: at least 4.5:1).
     /// - Contrast of the main button: the dark label on orange glass is misread (palette test: at least 4.5:1).
     private func audit(_ app: XCUIApplication) throws {
         let wrapping = ["address-ok", "address-error"]
@@ -160,7 +161,9 @@ final class DocsLaunchUITests: XCTestCase {
             let label = element?.label ?? ""
             let sidebar = (issue.auditType == .textClipped && (later + ["Verbindung"]).contains(label))
                 || (issue.auditType == .contrast && (later + ["Verbindung"]).contains(label))
-            let known = clipped || sidebar || (issue.auditType == .contrast && element?.identifier == "check-address")
+            let offScreen = issue.auditType == .contrast && wrapping.contains(element?.identifier ?? "")
+                && (element?.frame.maxY ?? 0) > app.frame.maxY
+            let known = clipped || sidebar || offScreen || (issue.auditType == .contrast && element?.identifier == "check-address")
             if !known { print("AUDIT \(issue.compactDescription): \(element?.debugDescription.prefix(200) ?? "no element")") }
             return known
         }

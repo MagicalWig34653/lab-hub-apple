@@ -25,8 +25,8 @@ struct DocsRootView: View {
         NavigationSplitView(preferredCompactColumn: $column) {
             List(selection: $page) {
                 Label("Verbindung", systemImage: "network")
-                    // In dark mode the unfocused row turns gray, where the orange glyph only reaches 2.6:1.
-                    .listItemTint(scheme == .dark ? .monochrome : nil)
+                    // Beside the page the unfocused row turns gray in dark mode, where the orange glyph only reaches 2.6:1.
+                    .listItemTint(scheme == .dark && !narrow ? .monochrome : nil)
                     .tag(Page.connection)
                 Section("Folgt später") {
                     Label("Eingang", systemImage: "tray")
@@ -82,8 +82,12 @@ private struct ConnectionView: View {
                     .accessibilityIdentifier("intro")
                 // The system's placeholder gray is far below 4.5:1, and here it is the only visible label.
                 // At accessibility text sizes the address wraps instead of ending in "…".
-                TextField("Adresse des Hubs", text: $input, prompt: Text("Adresse des Hubs").foregroundStyle(HubPalette.secondaryText),
+                TextField("Adresse des Hubs", text: $input,
+                          // The longer placeholder is cut off at the largest sizes; VoiceOver keeps the full label.
+                          prompt: Text(typeSize.isAccessibilitySize ? "Adresse" : "Adresse des Hubs").foregroundStyle(HubPalette.secondaryText),
                           axis: typeSize.isAccessibilitySize ? .vertical : .horizontal)
+                    // No hyphenation inside an address.
+                    .typesettingLanguage(Locale.Language(identifier: "zxx"))
                     .hubField()
                     .focused($editing)
                     .autocorrectionDisabled()
