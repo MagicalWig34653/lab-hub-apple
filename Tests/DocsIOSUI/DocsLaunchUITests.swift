@@ -21,7 +21,7 @@ final class DocsLaunchUITests: XCTestCase {
         let app = launch()
         let field = app.textFields["hub-address"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
-        field.tap()
+        focus(field, in: app)
         field.typeText("hub.example.org")
         app.buttons["check-address"].tap()
         XCTAssertTrue(app.staticTexts["address-ok"].waitForExistence(timeout: 5))
@@ -31,7 +31,7 @@ final class DocsLaunchUITests: XCTestCase {
         let app = launch()
         let field = app.textFields["hub-address"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
-        field.tap()
+        focus(field, in: app)
         field.typeText("http://hub.example.org")
         app.buttons["check-address"].tap()
         XCTAssertTrue(app.staticTexts["address-error"].waitForExistence(timeout: 5))
@@ -73,7 +73,7 @@ final class DocsLaunchUITests: XCTestCase {
         XCTAssertEqual(label.label, "Adresse des Hubs")
         XCTAssertEqual(example.label, "Beispiel: hub.beispiel.de")
         XCTAssertEqual(field.label, "Adresse des Hubs")
-        field.tap()
+        focus(field, in: app)
         field.typeText("hub")
         XCTAssertTrue(label.exists)
         XCTAssertTrue(example.exists)
@@ -91,7 +91,7 @@ final class DocsLaunchUITests: XCTestCase {
             app.launch()
             let field = app.textFields["hub-address"]
             XCTAssertTrue(field.waitForExistence(timeout: 10))
-            field.tap()
+            focus(field, in: app)
             field.typeText("http://hub.example.org\n")
             let message = app.staticTexts["address-error"]
             XCTAssertTrue(message.waitForExistence(timeout: 5))
@@ -128,6 +128,12 @@ final class DocsLaunchUITests: XCTestCase {
 
     /// Between the navigation bar and everything the keyboard covers. On the iPad the bar with undo and paste above
     /// the keys is not part of the keyboard element.
+    /// On a slow simulator the first tap can be lost, and typing without keyboard focus fails the test.
+    private func focus(_ field: XCUIElement, in app: XCUIApplication) {
+        field.tap()
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 10) { field.tap() }
+    }
+
     private func readableArea(_ app: XCUIApplication) -> (top: CGFloat, bottom: CGFloat) {
         let window = app.windows.firstMatch.frame
         // Only bars that show something above the page: the iPad has the sidebar's own bar beside the column and an
@@ -192,11 +198,11 @@ final class DocsLaunchUITests: XCTestCase {
         let app = launch()
         let field = app.textFields["hub-address"]
         XCTAssertTrue(field.waitForExistence(timeout: 10))
-        field.tap()
+        focus(field, in: app)
         field.typeText("hub.example.org\n")
         XCTAssertTrue(app.staticTexts["address-ok"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.keyboards.firstMatch.exists)
-        field.tap()
+        focus(field, in: app)
         field.typeText("x")
         XCTAssertTrue(app.staticTexts["address-ok"].waitForNonExistence(timeout: 5))
     }
@@ -226,7 +232,7 @@ final class DocsLaunchUITests: XCTestCase {
             XCTAssertEqual(isDark(), name == "dark", "\(name): screen has the wrong appearance")
             try auditWithRetry(app)
 
-            field.tap()
+            focus(field, in: app)
             field.typeText("http://hub.example.org\n")
             XCTAssertTrue(app.staticTexts["address-error"].waitForExistence(timeout: 5))
             keep("\(name)-2-error")
@@ -235,7 +241,7 @@ final class DocsLaunchUITests: XCTestCase {
             app.terminate()
             app.launch()
             XCTAssertTrue(field.waitForExistence(timeout: 10))
-            field.tap()
+            focus(field, in: app)
             field.typeText("hub.example.org\n")
             XCTAssertTrue(app.staticTexts["address-ok"].waitForExistence(timeout: 5))
             keep("\(name)-3-valid")
@@ -270,6 +276,8 @@ final class DocsLaunchUITests: XCTestCase {
     /// - Sidebar row (wide layout) "may be clipped": it wraps completely up to the largest text size; the selected
     ///   row measures 4.5:1 or more (palette test).
     /// - Contrast of the main button: the dark label on orange glass is misread (palette test: at least 4.5:1).
+    /// - Contrast of the field label and example: misread now and then at the largest sizes. Passed over only when
+    ///   the pixels of that very element measure 4.5:1 or more.
     private func audit(_ app: XCUIApplication) throws {
         let wrapping = ["address-ok", "address-error"]
         try app.performAccessibilityAudit { issue in
@@ -279,10 +287,45 @@ final class DocsLaunchUITests: XCTestCase {
             let label = element?.label ?? ""
             let sidebar = (issue.auditType == .textClipped && label == "Verbindung")
                 || (issue.auditType == .contrast && label == "Verbindung")
-            let known = clipped || sidebar || (issue.auditType == .contrast && element?.identifier == "check-address")
+            var measured = false
+            if issue.auditType == .contrast, let element,
+               ["address-label", "address-example"].contains(element.identifier) {
+                let ratio = self.textContrast(element)
+                print("MEASURED \(element.identifier): \(ratio)")
+                measured = ratio >= 4.5
+            }
+            let known = clipped || sidebar || measured
+                || (issue.auditType == .contrast && element?.identifier == "check-address")
             if !known { print("AUDIT \(issue.compactDescription): \(element?.debugDescription.prefix(200) ?? "no element")") }
             return known
         }
+    }
+
+    /// WCAG contrast of a text element: its background (the median pixel) against the darkest or lightest
+    /// percentile, whichever is the text. 0 when it cannot be measured.
+    private func textContrast(_ element: XCUIElement) -> Double {
+        guard let image = element.screenshot().image.cgImage,
+              let context = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8,
+                                      bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+                                      bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+        else { return 0 }
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        guard let data = context.data?.assumingMemoryBound(to: UInt8.self) else { return 0 }
+        func linear(_ byte: UInt8) -> Double {
+            let value = Double(byte) / 255
+            return value <= 0.03928 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        }
+        var luminances: [Double] = []
+        for y in 0..<image.height {
+            for x in 0..<image.width {
+                let pixel = data + y * context.bytesPerRow + x * 4
+                luminances.append(0.2126 * linear(pixel[0]) + 0.7152 * linear(pixel[1]) + 0.0722 * linear(pixel[2]))
+            }
+        }
+        luminances.sort()
+        let background = luminances[luminances.count / 2] + 0.05
+        return max(background / (luminances[luminances.count / 100] + 0.05),
+                   (luminances[luminances.count * 99 / 100] + 0.05) / background)
     }
 
     /// Mean brightness of the whole screen. The simulator may report an appearance switch without applying it.

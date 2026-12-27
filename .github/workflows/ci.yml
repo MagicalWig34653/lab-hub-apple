@@ -123,22 +123,34 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      # A simulator that is still booting makes a slow hosted Mac time out app launches and stall the test
+      # runner: boot it completely first, one at a time.
       - name: Test (unsigned)
         run: |
+          xcrun simctl bootstatus 'iPhone 18 Pro' -b
           xcodebuild test -project LabHubApple.xcodeproj -scheme DocsIOS \
             -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath "$RUNNER_TEMP/dd" \
             -resultBundlePath "$RUNNER_TEMP/result.xcresult" -collect-test-diagnostics never \
-            -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO
+            -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO
       - name: Connection page on iPad (screens and accessibility audit)
         if: ${{ !cancelled() }}
         run: |
-          xcodebuild test -project LabHubApple.xcodeproj -scheme DocsIOS \
-            -destination 'platform=iOS Simulator,name=iPad Pro 11-inch (M5)' -derivedDataPath "$RUNNER_TEMP/dd" \
-            -only-testing:DocsIOSUITests/DocsLaunchUITests/testConnectionFlowInLightDarkAndLargeText \
-            -only-testing:DocsIOSUITests/DocsLaunchUITests/testLargestTextWithKeyboardKeepsEveryTextReadable \
-            -only-testing:DocsIOSUITests/DocsLaunchUITests/testSidebarListsOnlyEntriesThatDoSomething \
-            -resultBundlePath "$RUNNER_TEMP/ipad.xcresult" -collect-test-diagnostics never \
-            -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO
+          xcrun simctl shutdown all
+          xcrun simctl bootstatus 'iPad Pro 11-inch (M5)' -b
+          run_tests() {
+            rm -rf "$RUNNER_TEMP/ipad.xcresult"
+            xcodebuild test -project LabHubApple.xcodeproj -scheme DocsIOS \
+              -destination 'platform=iOS Simulator,name=iPad Pro 11-inch (M5)' -derivedDataPath "$RUNNER_TEMP/dd" \
+              -only-testing:DocsIOSUITests/DocsLaunchUITests/testConnectionFlowInLightDarkAndLargeText \
+              -only-testing:DocsIOSUITests/DocsLaunchUITests/testLargestTextWithKeyboardKeepsEveryTextReadable \
+              -only-testing:DocsIOSUITests/DocsLaunchUITests/testSidebarListsOnlyEntriesThatDoSomething \
+              -resultBundlePath "$RUNNER_TEMP/ipad.xcresult" -collect-test-diagnostics never \
+              -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO 2>&1 |
+              tee "$RUNNER_TEMP/ipad.log"
+            return "${PIPESTATUS[0]}"
+          }
+          # Only a runner that never started is run again; a failing test stays failed.
+          run_tests || { grep -q 'never finished bootstrapping' "$RUNNER_TEMP/ipad.log" && run_tests; }
       # Review pictures: the screens the UI test attached, plus the Watch app.
       - name: Export screens
         if: ${{ !cancelled() }}
@@ -177,5 +189,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: result
-          path: ${{ runner.temp }}/result.xcresult
+          path: |
+            ${{ runner.temp }}/result.xcresult
+            ${{ runner.temp }}/ipad.xcresult
           retention-days: 3
