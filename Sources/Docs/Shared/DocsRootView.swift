@@ -26,7 +26,7 @@ struct DocsRootView: View {
             List(selection: $page) {
                 Label("Verbindung", systemImage: "network")
                     // Beside the page the unfocused row turns gray in dark mode, where the orange glyph only reaches 2.6:1.
-                    .listItemTint(scheme == .dark && !narrow ? .fixed(HubPalette.text) : nil)
+                    .listItemTint(scheme == .dark && !narrow ? .fixed(HubPalette.text.color(.dark)) : nil)
                     .tag(Page.connection)
                 Section("Folgt später") {
                     Label("Eingang", systemImage: "tray")
