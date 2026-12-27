@@ -19,11 +19,31 @@ private struct HubPrimaryButton: ViewModifier {
     func body(content: Content) -> some View {
         #if os(visionOS)
         content.buttonStyle(.borderedProminent).tint(HubPalette.accent).foregroundStyle(HubPalette.onAccent)
+        #elseif os(macOS)
+        content.buttonStyle(HubMacPrimaryButton())
         #else
         content.buttonStyle(.glassProminent).tint(HubPalette.accent).foregroundStyle(HubPalette.onAccent).controlSize(.large)
         #endif
     }
 }
+
+#if os(macOS)
+/// The Mac draws the label of a prominent system button white, whatever foreground style is set; white on the orange
+/// fill is about 2:1. So the same system glass with the label color given here.
+private struct HubMacPrimaryButton: ButtonStyle {
+    @Environment(\.colorScheme) private var colorScheme
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(HubPalette.onAccent)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 6)
+            .glassEffect(.regular.tint(HubPalette.accent.color(colorScheme == .dark ? .dark : .light)).interactive(),
+                         in: .capsule)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+#endif
 
 private struct HubField: ViewModifier {
     @Environment(\.colorSchemeContrast) private var contrast

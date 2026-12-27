@@ -113,8 +113,57 @@ final class DocsLaunchUITests: XCTestCase {
                 reveal(element, in: app)
                 keep("keyboard-\(name)-\(index)")
             }
+            // At the very end of the page the last line is above everything the keyboard covers.
+            scrollToEnd(app)
+            keep("keyboard-\(name)-end")
+            let area = readableArea(app)
+            XCTAssertLessThanOrEqual(message.frame.maxY, area.bottom + 1, "\(name): the message ends behind the keyboard")
+            if message.frame.height <= area.bottom - area.top {
+                XCTAssertGreaterThanOrEqual(message.frame.minY, area.top - 1, "\(name): the message is not visible as a whole")
+            }
             XCTAssertTrue(keyboard.exists, "\(name): the keyboard closed while reading")
             app.terminate()
+        }
+    }
+
+    /// Between the navigation bar and everything the keyboard covers. On the iPad the bar with undo and paste above
+    /// the keys is not part of the keyboard element.
+    private func readableArea(_ app: XCUIApplication) -> (top: CGFloat, bottom: CGFloat) {
+        let window = app.windows.firstMatch.frame
+        // Only bars that show something above the page: the iPad has the sidebar's own bar beside the column and an
+        // empty, transparent one above it.
+        let column = app.staticTexts["title"].frame.minX
+        let top = app.navigationBars.allElementsBoundByIndex
+            .filter { $0.frame.maxX > column && $0.buttons.count > 0 }
+            .map(\.frame.maxY).max() ?? window.minY + 24
+        let keyboard = app.keyboards.firstMatch
+        guard keyboard.exists else { return (top, window.maxY - 20) }
+        var bottom = keyboard.frame.minY
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            let assistant = app.descendants(matching: .any).matching(identifier: "SystemInputAssistantView").firstMatch
+            XCTAssertTrue(assistant.exists, "The bar above the iPad keyboard was not found")
+            if assistant.exists { bottom = min(bottom, assistant.frame.minY) }
+        }
+        return (top, bottom)
+    }
+
+    /// Positive step: the content moves up. The finger stays at the leading edge of the column: a drag that starts in the focused
+    /// field moves the cursor instead of the page, and in landscape the field fills most of the readable area.
+    private func drag(_ app: XCUIApplication, by step: CGFloat) {
+        let area = readableArea(app)
+        let start = app.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: app.staticTexts["title"].frame.minX + 10, dy: (area.top + area.bottom) / 2 + step / 2))
+        start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -step)),
+                    withVelocity: .slow, thenHoldForDuration: 0.2)
+    }
+
+    private func scrollToEnd(_ app: XCUIApplication) {
+        let message = app.staticTexts["address-error"]
+        var last = CGFloat.infinity
+        for _ in 0..<15 where abs(message.frame.minY - last) > 1 {
+            last = message.frame.minY
+            let area = readableArea(app)
+            drag(app, by: (area.bottom - area.top) * 0.6)
         }
     }
 
@@ -124,9 +173,7 @@ final class DocsLaunchUITests: XCTestCase {
         var seenTop = false, seenBottom = false
         for _ in 0..<30 {
             let window = app.windows.firstMatch.frame
-            let bar = app.navigationBars.allElementsBoundByIndex.map(\.frame.maxY).max() ?? window.minY
-            let keyboard = app.keyboards.firstMatch
-            let limit = keyboard.exists ? keyboard.frame.minY : window.maxY - 20
+            let (bar, limit) = readableArea(app)
             let frame = element.frame
             XCTAssertTrue(frame.minX >= window.minX - 1 && frame.maxX <= window.maxX + 1, "\(element) \(frame) is cut at the side of \(window)")
             seenTop = seenTop || (frame.minY >= bar - 1 && frame.minY < limit)
@@ -136,12 +183,7 @@ final class DocsLaunchUITests: XCTestCase {
             let room = limit - bar
             let wanted = seenTop ? frame.maxY - limit + 8 : frame.minY - bar - 8
             // A drag shorter than the pan threshold does not scroll at all; at either end the page only bounces.
-            let step = copysign(max(40, min(room * 0.6, abs(wanted))), wanted)
-            // The detail column starts beside the sidebar on the iPad.
-            let start = app.coordinate(withNormalizedOffset: .zero)
-                .withOffset(CGVector(dx: element.frame.midX, dy: (bar + limit) / 2 + step / 2))
-            start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -step)),
-                        withVelocity: .slow, thenHoldForDuration: 0.2)
+            drag(app, by: copysign(max(40, min(room * 0.6, abs(wanted))), wanted))
         }
         XCTFail("\(element) cannot be scrolled fully into view")
     }
