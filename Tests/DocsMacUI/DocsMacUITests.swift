@@ -8,7 +8,8 @@ final class DocsMacUITests: XCTestCase {
     func testConnectionPageLightAndDark() {
         for (appearance, arguments) in [("light", [String]()), ("dark", ["-hub-dark"])] {
             let app = XCUIApplication()
-            app.launchArguments = arguments + ["-ApplePersistenceIgnoreState", "YES"]
+            // The bare flag goes last, or AppKit takes the "YES" after it for a file to open and shows no window.
+            app.launchArguments = ["-ApplePersistenceIgnoreState", "YES"] + arguments
             app.launch()
             let field = app.textFields["hub-address"]
             XCTAssertTrue(field.waitForExistence(timeout: 30))
