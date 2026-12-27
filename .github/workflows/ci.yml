@@ -130,6 +130,10 @@ jobs:
       - name: Connection page on iPad (screens and accessibility audit)
         if: ${{ !cancelled() }}
         run: |
+          # A cold second simulator can stall or crash the test runner before it starts: boot it fully first.
+          xcrun simctl shutdown all
+          xcrun simctl boot 'iPad Pro 11-inch (M5)'
+          xcrun simctl bootstatus 'iPad Pro 11-inch (M5)' -b
           xcodebuild test -project LabHubApple.xcodeproj -scheme DocsIOS \
             -destination 'platform=iOS Simulator,name=iPad Pro 11-inch (M5)' -derivedDataPath "$RUNNER_TEMP/dd" \
             -only-testing:DocsIOSUITests/DocsLaunchUITests/testConnectionFlowInLightDarkAndLargeText \
