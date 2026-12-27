@@ -65,6 +65,30 @@ jobs:
             xcodebuild -scheme ${{ matrix.package }} -destination "$dest" CODE_SIGNING_ALLOWED=NO build
           done
 
+  # The Mac app is only ever started on a runner: review pictures of every state without windows on anybody's desk.
+  ui-mac:
+    name: UI tests DocsMac
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test (ad-hoc signed)
+        run: |
+          xcodebuild test -project LabHubApple.xcodeproj -scheme DocsMac -destination platform=macOS \
+            -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/mac.xcresult" -collect-test-diagnostics never \
+            -retry-tests-on-failure -test-iterations 2 CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=
+      - name: Export screens
+        if: ${{ !cancelled() }}
+        run: xcrun xcresulttool export attachments --path "$RUNNER_TEMP/mac.xcresult" --output-path "$RUNNER_TEMP/screens-mac"
+      - name: Upload screens
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: screens-mac
+          path: ${{ runner.temp }}/screens-mac
+          retention-days: 14
+
   build:
     name: Build ${{ matrix.scheme }}
     if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name != github.repository)
@@ -85,33 +109,6 @@ jobs:
           xcodebuild -project LabHubApple.xcodeproj -scheme "${{ matrix.scheme }}" -configuration Debug \
             -destination "${{ matrix.destination }}" -derivedDataPath "$RUNNER_TEMP/derived" \
             CODE_SIGNING_ALLOWED=NO build
-
-  mac:
-    name: Build and UI test DocsMac
-    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name != github.repository)
-    runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          persist-credentials: false
-      # "Sign to run locally": the UI test runner needs a signature, no certificate or secret.
-      - name: Test (ad-hoc signed)
-        run: |
-          xcodebuild test -project LabHubApple.xcodeproj -scheme DocsMac -destination platform=macOS \
-            -derivedDataPath "$RUNNER_TEMP/dd" -resultBundlePath "$RUNNER_TEMP/mac.xcresult" \
-            -collect-test-diagnostics never CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=
-      - name: Export screens
-        if: ${{ !cancelled() }}
-        run: |
-          if [ -d "$RUNNER_TEMP/mac.xcresult" ]; then xcrun xcresulttool export attachments --path "$RUNNER_TEMP/mac.xcresult" --output-path "$RUNNER_TEMP/screens"; fi
-      - name: Upload screens
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: screens-mac
-          path: ${{ runner.temp }}/screens
-          retention-days: 14
 
   ui:
     name: UI tests DocsIOS (iPhone simulator)

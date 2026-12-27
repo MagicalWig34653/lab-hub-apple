@@ -28,7 +28,7 @@ final class DocsWindowUITests: XCTestCase {
 
             XCTAssertGreaterThanOrEqual(window.frame.width, 640, "window became narrower than its minimum")
             XCTAssertGreaterThanOrEqual(window.frame.height, 440, "window became lower than its minimum")
-            for identifier in ["title", "subtitle", "address-label", "hub-address", "address-example", "check-address", "address-error"] {
+            for identifier in ["title", "intro", "address-label", "hub-address", "address-example", "check-address", "address-error"] {
                 let item = element(identifier, in: app)
                 XCTAssertTrue(item.exists, "\(identifier) is missing")
                 XCTAssertTrue(window.frame.contains(item.frame), "\(identifier) \(item.frame) leaves the window \(window.frame)")

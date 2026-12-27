@@ -16,7 +16,7 @@ public enum HubType {
     public static func registerFonts() -> Bool { registered }
 
     /// Page title; grows with the text size the user has chosen.
-    public static var pageTitle: Font { heading(size: 34, relativeTo: .largeTitle) }
+    public static var pageTitle: Font { heading(size: 36, relativeTo: .largeTitle) }
 
     public static func heading(size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
         registerFonts()

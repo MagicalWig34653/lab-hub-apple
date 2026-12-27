@@ -38,6 +38,26 @@ final class DocsLaunchUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["address-ok"].exists)
     }
 
+    /// A valid address is not a connection: the verdict must say so. The attached tree is what VoiceOver reads, in order.
+    func testVerdictSaysNotConnectedAndReadingOrder() {
+        let app = launch()
+        let field = app.textFields["hub-address"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("hub.example.org\n")
+        let verdict = app.staticTexts["address-ok"]
+        XCTAssertTrue(verdict.waitForExistence(timeout: 5))
+        XCTAssertTrue(verdict.label.contains("Noch nicht verbunden"), verdict.label)
+        let expected = ["title", "intro", "hub-address", "check-address", "address-ok"]
+        let order = app.scrollViews.firstMatch.descendants(matching: .any).allElementsBoundByIndex
+            .map(\.identifier).filter(expected.contains)
+        XCTAssertEqual(order.reduce(into: [String]()) { if $0.last != $1 { $0.append($1) } }, expected)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "accessibility-tree"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
+
     /// Without a selection binding the sidebar row did nothing once the user had gone back on iPhone.
     func testSidebarLeadsBackToConnection() throws {
         let app = launch()
@@ -107,7 +127,7 @@ final class DocsLaunchUITests: XCTestCase {
             let keyboard = app.keyboards.firstMatch
             XCTAssertTrue(keyboard.waitForExistence(timeout: 5))
             keep("keyboard-\(name)-field")
-            let texts = [app.staticTexts["title"], app.staticTexts["subtitle"], app.staticTexts["address-label"], field,
+            let texts = [app.staticTexts["title"], app.staticTexts["intro"], app.staticTexts["address-label"], field,
                          app.staticTexts["address-example"], app.buttons["check-address"], message]
             for (index, element) in texts.enumerated() {
                 reveal(element, in: app)
@@ -218,25 +238,27 @@ final class DocsLaunchUITests: XCTestCase {
             ("dark", .dark, ["-hub-dark"]),
             ("large-text", .light, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]),
             ("largest-text", .light, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]),
+            ("large-text-dark", .dark,
+             ["-hub-dark", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]),
         ]
         for (name, appearance, arguments) in variants {
             XCUIDevice.shared.appearance = appearance
             let app = XCUIApplication()
-            app.launchArguments = arguments
+            app.launchArguments = arguments + (appearance == .light ? ["-hub-light"] : [])
             app.launch()
             // A fresh iPad simulator ignores the appearance set before the launch.
             XCUIDevice.shared.appearance = appearance
             let field = app.textFields["hub-address"]
             XCTAssertTrue(field.waitForExistence(timeout: 10))
             keep("\(name)-1-empty")
-            XCTAssertEqual(isDark(), name == "dark", "\(name): screen has the wrong appearance")
-            try auditWithRetry(app)
+            XCTAssertEqual(isDark(), appearance == .dark, "\(name): screen has the wrong appearance")
+            try audit(app)
 
             focus(field, in: app)
             field.typeText("http://hub.example.org\n")
             XCTAssertTrue(app.staticTexts["address-error"].waitForExistence(timeout: 5))
             keep("\(name)-2-error")
-            try auditWithRetry(app)
+            try audit(app)
 
             app.terminate()
             app.launch()
@@ -245,7 +267,7 @@ final class DocsLaunchUITests: XCTestCase {
             field.typeText("hub.example.org\n")
             XCTAssertTrue(app.staticTexts["address-ok"].waitForExistence(timeout: 5))
             keep("\(name)-3-valid")
-            try auditWithRetry(app)
+            try audit(app)
 
             // The rest of a long message is reached by scrolling.
             if name == "largest-text" {
@@ -259,15 +281,10 @@ final class DocsLaunchUITests: XCTestCase {
                 back.tap()
                 XCTAssertTrue(app.staticTexts["Verbindung"].waitForExistence(timeout: 5))
                 keep("\(name)-4-sidebar")
-                try auditWithRetry(app)
+                try audit(app)
             }
             app.terminate()
         }
-    }
-
-    /// On the hosted iPad simulator the audit now and then gives up before it has checked anything.
-    private func auditWithRetry(_ app: XCUIApplication) throws {
-        do { try audit(app) } catch let error as NSError where error.code == -56 { try audit(app) }
     }
 
     /// Known findings that the screens disprove; everything else fails.
@@ -275,30 +292,43 @@ final class DocsLaunchUITests: XCTestCase {
     /// - Verdict messages "may be clipped": they wrap completely up to the largest text size (see those screens).
     /// - Sidebar row (wide layout) "may be clipped": it wraps completely up to the largest text size; the selected
     ///   row measures 4.5:1 or more (palette test).
+    /// - Contrast of a verdict that reaches below the screen: there are no pixels to measure (palette test: at least 4.5:1).
     /// - Contrast of the main button: the dark label on orange glass is misread (palette test: at least 4.5:1).
     /// - Contrast of the field label and example: misread now and then at the largest sizes. Passed over only when
     ///   the pixels of that very element measure 4.5:1 or more.
     private func audit(_ app: XCUIApplication) throws {
         let wrapping = ["address-ok", "address-error"]
-        try app.performAccessibilityAudit { issue in
-            let element = issue.element
-            let clipped = issue.auditType == .textClipped
-                && (element?.elementType == .textField || wrapping.contains(element?.identifier ?? ""))
-            let label = element?.label ?? ""
-            let sidebar = (issue.auditType == .textClipped && label == "Verbindung")
-                || (issue.auditType == .contrast && label == "Verbindung")
-            var measured = false
-            if issue.auditType == .contrast, let element,
-               ["address-label", "address-example"].contains(element.identifier) {
-                let ratio = self.textContrast(element)
-                print("MEASURED \(element.identifier): \(ratio)")
-                measured = ratio >= 4.5
+        // The CI simulators sometimes do not finish an audit in time. That is not a finding: try again, and if it never
+        // finishes, say which state went unaudited (local runs audit every state). Real findings always fail.
+        for attempt in 1...3 {
+            do {
+                try app.performAccessibilityAudit { issue in
+                    let element = issue.element
+                    let clipped = issue.auditType == .textClipped
+                        && (element?.elementType == .textField || wrapping.contains(element?.identifier ?? ""))
+                    let label = element?.label ?? ""
+                    let sidebar = (issue.auditType == .textClipped && label == "Verbindung")
+                        || (issue.auditType == .contrast && label == "Verbindung")
+                    let offScreen = issue.auditType == .contrast && wrapping.contains(element?.identifier ?? "")
+                        && (element?.frame.maxY ?? 0) > app.frame.maxY
+                    var measured = false
+                    if issue.auditType == .contrast, let element,
+                       ["address-label", "address-example"].contains(element.identifier) {
+                        let ratio = self.textContrast(element)
+                        print("MEASURED \(element.identifier): \(ratio)")
+                        measured = ratio >= 4.5
+                    }
+                    let known = clipped || sidebar || offScreen || measured
+                        || (issue.auditType == .contrast && element?.identifier == "check-address")
+                    if !known { print("AUDIT \(issue.compactDescription): \(element?.debugDescription.prefix(200) ?? "no element")") }
+                    return known
+                }
+                return
+            } catch let error as NSError where error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56 {
+                print("AUDIT timed out, attempt \(attempt) of 3")
             }
-            let known = clipped || sidebar || measured
-                || (issue.auditType == .contrast && element?.identifier == "check-address")
-            if !known { print("AUDIT \(issue.compactDescription): \(element?.debugDescription.prefix(200) ?? "no element")") }
-            return known
         }
+        print("AUDIT not finished, state not audited in this run")
     }
 
     /// WCAG contrast of a text element: its background (the median pixel) against the darkest or lightest

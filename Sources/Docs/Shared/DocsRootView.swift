@@ -12,6 +12,8 @@ struct DocsRootView: View {
     /// The selection is what lets the sidebar row lead back to the page on a narrow screen.
     @State private var page: Page? = .connection
 
+    @Environment(\.colorScheme) private var scheme
+
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
     private var narrow: Bool { sizeClass == .compact }
@@ -23,14 +25,30 @@ struct DocsRootView: View {
         NavigationSplitView(preferredCompactColumn: $column) {
             // Inbox and review stack join the list once they are built (APP-M1): no rows that do nothing.
             List(selection: $page) {
-                Label("Verbindung", systemImage: "network").tag(Page.connection)
+                Label("Verbindung", systemImage: "network")
+                    // Beside the page the unfocused row turns gray in dark mode, where the orange glyph only reaches 2.6:1.
+                    .listItemTint(scheme == .dark && !narrow ? .fixed(HubPalette.text.color(.dark)) : nil)
+                    .tag(Page.connection)
             }
+            .fontWeight(.medium)
             .tint(HubPalette.selection)
             // Full screen on a narrow layout: lab glass like every page. Beside the page it stays system glass.
             .scrollContentBackground(narrow ? .hidden : .automatic)
             .background(narrow ? AnyShapeStyle(HubPalette.background) : AnyShapeStyle(.clear))
             .navigationTitle("docs")
-            #if os(macOS)
+            #if os(iOS)
+            // The system title cannot take the heading font, so the narrow overview brings its own large title.
+            .toolbar {
+                if narrow {
+                    ToolbarItem(placement: .largeTitle) {
+                        Text("docs")
+                            .font(HubType.pageTitle)
+                            .foregroundStyle(HubPalette.text)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                }
+            }
+            #elseif os(macOS)
             .navigationSplitViewColumnWidth(min: 180, ideal: 200)
             #endif
         } detail: {
@@ -50,6 +68,7 @@ private struct ConnectionView: View {
     @State private var result: Result<HubAddress, HubAddress.Failure>?
     @FocusState private var editing: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         ScrollView {
@@ -61,7 +80,7 @@ private struct ConnectionView: View {
                     .accessibilityIdentifier("title")
                 Text("Verbinde die App mit deinem Lab Hub.")
                     .foregroundStyle(HubPalette.secondaryText)
-                    .accessibilityIdentifier("subtitle")
+                    .accessibilityIdentifier("intro")
                 // Label and example are texts of their own: they stay while typing and wrap at large text sizes,
                 // which a placeholder does not.
                 VStack(alignment: .leading, spacing: 6) {
@@ -89,7 +108,15 @@ private struct ConnectionView: View {
         .scrollDismissesKeyboard(.interactively)
         #endif
         // A verdict belongs to the address it was given for.
-        .onChange(of: input) { result = nil }
+        .onChange(of: input) { old, new in
+            // A wrapping field takes the return key as a line break; here it means "check".
+            if new.contains("\n") {
+                input = new.replacing("\n", with: "")
+                check()
+            } else if old.replacing("\n", with: "") != new {
+                result = nil
+            }
+        }
         .sensoryFeedback(trigger: result) { _, new in
             switch new {
             case .success: .success
@@ -100,7 +127,10 @@ private struct ConnectionView: View {
     }
 
     private var addressField: some View {
-        TextField("", text: $input)
+        // At accessibility text sizes the address wraps instead of ending in "…".
+        TextField("", text: $input, axis: typeSize.isAccessibilitySize ? .vertical : .horizontal)
+            // No hyphenation inside an address.
+            .typesettingLanguage(Locale.Language(identifier: "zxx"))
             .hubField()
             .focused($editing)
             .autocorrectionDisabled()
@@ -120,14 +150,22 @@ private struct ConnectionView: View {
         case .none:
             EmptyView()
         case .success(let address):
-            Label("Adresse ist gültig: \(address.baseURL.absoluteString). Die Anmeldung kommt mit dem nächsten Schritt.", systemImage: "checkmark.circle")
+            Label { Text(validMessage(address)) } icon: { Image(systemName: "checkmark.circle").fontWeight(.medium) }
                 .foregroundStyle(HubPalette.success)
                 .accessibilityIdentifier("address-ok")
         case .failure(let failure):
-            Label(failure.message, systemImage: "exclamationmark.triangle")
+            Label { Text(failure.message) } icon: { Image(systemName: "exclamationmark.triangle").fontWeight(.medium) }
                 .foregroundStyle(HubPalette.danger)
                 .accessibilityIdentifier("address-error")
         }
+    }
+
+    private func validMessage(_ address: HubAddress) -> AttributedString {
+        var url = AttributedString(address.baseURL.absoluteString)
+        // No language, no hyphenation: a hyphen inside an address looks like part of it.
+        url.languageIdentifier = "zxx"
+        return AttributedString("Adresse ist gültig: ") + url
+            + AttributedString("\nNoch nicht verbunden: Die Anmeldung gibt es in dieser Version noch nicht.")
     }
 
     private func check() {
@@ -138,7 +176,7 @@ private struct ConnectionView: View {
         withAnimation(HubMotion.control(reduceMotion: reduceMotion)) { result = checked }
         // VoiceOver does not notice new text below the button by itself.
         switch checked {
-        case .success: AccessibilityNotification.Announcement("Adresse ist gültig.").post()
+        case .success: AccessibilityNotification.Announcement("Adresse ist gültig. Noch nicht verbunden.").post()
         case .failure(let failure): AccessibilityNotification.Announcement(failure.message).post()
         }
     }

@@ -17,6 +17,7 @@ extension View {
 
 private struct HubPrimaryButton: ViewModifier {
     func body(content: Content) -> some View {
+        let content = content.fontWeight(.semibold)
         #if os(visionOS)
         content.buttonStyle(.borderedProminent).tint(HubPalette.accent).foregroundStyle(HubPalette.onAccent)
         #elseif os(macOS)

@@ -16,6 +16,7 @@
 		6C99AD48D40DE2644C744872 /* DocsWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63DAE6763BD276AF656CD531 /* DocsWatchApp.swift */; };
 		83F7D71A1E466AA80C17BD88 /* LabHubClient in Frameworks */ = {isa = PBXBuildFile; productRef = CBBC3968216FCA6714F7AB74 /* LabHubClient */; };
 		86E96DF811ECACA87EF1EA64 /* LabHubDesign in Frameworks */ = {isa = PBXBuildFile; productRef = AC4AFB0889B5DEFE2D763350 /* LabHubDesign */; };
+		8C22549D72C5D5ED70B20B82 /* DocsMacUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5350DF11A2F8801B5A06BBD8 /* DocsMacUITests.swift */; };
 		8ED629C05041EB08410A472D /* LabHubDesign in Frameworks */ = {isa = PBXBuildFile; productRef = AB905BA0AAAA08939DA3A0D6 /* LabHubDesign */; };
 		921CAA98270A31A14C230298 /* LabHubClient in Frameworks */ = {isa = PBXBuildFile; productRef = 79E13678639D4B437AFBACF5 /* LabHubClient */; };
 		936D6E10EA1F97861105CBD2 /* DocsWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 83F307B79466649CCB9E4E10 /* DocsWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
@@ -67,6 +68,7 @@
 /* Begin PBXFileReference section */
 		36F97005826329A508C7A8E8 /* DocsMac.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DocsMac.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		370A3514CE89CCB346C6A4F3 /* DocsIOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = DocsIOS.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5350DF11A2F8801B5A06BBD8 /* DocsMacUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsMacUITests.swift; sourceTree = "<group>"; };
 		55032F1789915EC457210C3A /* DocsMac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = DocsMac.entitlements; sourceTree = "<group>"; };
 		55BB5D5F7C7B46BC0F8A81C0 /* DocsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsApp.swift; sourceTree = "<group>"; };
 		5A670E107C9A4A18C3562378 /* LabHubClient */ = {isa = PBXFileReference; lastKnownFileType = folder; name = LabHubClient; path = Packages/LabHubClient; sourceTree = SOURCE_ROOT; };
@@ -184,6 +186,7 @@
 		BCCEB9F657079BB87A530115 /* DocsMacUI */ = {
 			isa = PBXGroup;
 			children = (
+				5350DF11A2F8801B5A06BBD8 /* DocsMacUITests.swift */,
 				D5D1F6ECAB70A86A90555FE4 /* DocsWindowUITests.swift */,
 			);
 			name = DocsMacUI;
@@ -400,6 +403,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				8C22549D72C5D5ED70B20B82 /* DocsMacUITests.swift in Sources */,
 				E09BAED38F1A41B3A0665E56 /* DocsWindowUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
