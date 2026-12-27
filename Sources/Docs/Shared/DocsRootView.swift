@@ -23,17 +23,12 @@ struct DocsRootView: View {
 
     var body: some View {
         NavigationSplitView(preferredCompactColumn: $column) {
+            // Inbox and review stack join the list once they are built (APP-M1): no rows that do nothing.
             List(selection: $page) {
                 Label("Verbindung", systemImage: "network")
                     // Beside the page the unfocused row turns gray in dark mode, where the orange glyph only reaches 2.6:1.
                     .listItemTint(scheme == .dark && !narrow ? .fixed(HubPalette.text.color(.dark)) : nil)
                     .tag(Page.connection)
-                Section("Folgt später") {
-                    Label("Eingang", systemImage: "tray")
-                    Label("Klärstapel", systemImage: "checklist")
-                }
-                .foregroundStyle(HubPalette.secondaryText)
-                .selectionDisabled()
             }
             .fontWeight(.medium)
             .tint(HubPalette.selection)
@@ -53,10 +48,16 @@ struct DocsRootView: View {
                     }
                 }
             }
+            #elseif os(macOS)
+            .navigationSplitViewColumnWidth(min: 180, ideal: 200)
             #endif
         } detail: {
             ConnectionView()
         }
+        #if os(macOS)
+        // Smallest size at which the whole page fits beside the sidebar, the longest message included.
+        .frame(minWidth: 640, minHeight: 440)
+        #endif
         .onChange(of: page) { if page != nil { column = .detail } }
         .onChange(of: column) { if column == .sidebar { page = nil } }
     }
@@ -80,24 +81,18 @@ private struct ConnectionView: View {
                 Text("Verbinde die App mit deinem Lab Hub.")
                     .foregroundStyle(HubPalette.secondaryText)
                     .accessibilityIdentifier("intro")
-                // The system's placeholder gray is far below 4.5:1, and here it is the only visible label.
-                // At accessibility text sizes the address wraps instead of ending in "…".
-                TextField("Adresse des Hubs", text: $input,
-                          // The longer placeholder is cut off at the largest sizes; VoiceOver keeps the full label.
-                          prompt: Text(typeSize.isAccessibilitySize ? "Adresse" : "Adresse des Hubs").foregroundStyle(HubPalette.secondaryText),
-                          axis: typeSize.isAccessibilitySize ? .vertical : .horizontal)
-                    // No hyphenation inside an address.
-                    .typesettingLanguage(Locale.Language(identifier: "zxx"))
-                    .hubField()
-                    .focused($editing)
-                    .autocorrectionDisabled()
-                    #if os(iOS)
-                    .textInputAutocapitalization(.never)
-                    .keyboardType(.URL)
-                    .submitLabel(.go)
-                    #endif
-                    .onSubmit(check)
-                    .accessibilityIdentifier("hub-address")
+                // Label and example are texts of their own: they stay while typing and wrap at large text sizes,
+                // which a placeholder does not.
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Adresse des Hubs")
+                        .font(.headline)
+                        .accessibilityIdentifier("address-label")
+                    addressField
+                    Text("Beispiel: hub.beispiel.de")
+                        .font(.subheadline)
+                        .foregroundStyle(HubPalette.secondaryText)
+                        .accessibilityIdentifier("address-example")
+                }
                 Button("Adresse prüfen", action: check)
                     .hubPrimaryButton()
                     .accessibilityIdentifier("check-address")
@@ -129,6 +124,25 @@ private struct ConnectionView: View {
             case .none: nil
             }
         }
+    }
+
+    private var addressField: some View {
+        // At accessibility text sizes the address wraps instead of ending in "…".
+        TextField("", text: $input, axis: typeSize.isAccessibilitySize ? .vertical : .horizontal)
+            // No hyphenation inside an address.
+            .typesettingLanguage(Locale.Language(identifier: "zxx"))
+            .hubField()
+            .focused($editing)
+            .autocorrectionDisabled()
+            #if os(iOS)
+            .textInputAutocapitalization(.never)
+            .keyboardType(.URL)
+            .textContentType(.URL)
+            .submitLabel(.go)
+            #endif
+            .onSubmit(check)
+            .accessibilityLabel("Adresse des Hubs")
+            .accessibilityIdentifier("hub-address")
     }
 
     @ViewBuilder private var status: some View {

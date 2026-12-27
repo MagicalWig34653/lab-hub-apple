@@ -12,6 +12,9 @@ struct DocsApp: App {
                 .preferredColorScheme(testAppearance)
             #endif
         }
+        #if os(macOS)
+        .windowResizability(.contentMinSize)
+        #endif
     }
 
     #if DEBUG

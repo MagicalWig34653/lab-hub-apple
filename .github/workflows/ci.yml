@@ -1,11 +1,14 @@
 # Apple CI (same pattern as timetrack-apple): XcodeGen drift check, Swift package tests, unsigned builds of the app schemes.
 # Runner label is configurable via the repository variable APPLE_RUNNER (e.g. a self-hosted label); default is the
-# GitHub-hosted Xcode 27 image `xcode-27`. A newer push cancels the running check of the same branch. Own branches run on push, pull_request only for forks.
+# GitHub-hosted Xcode 27 image `xcode-27`.
 name: CI
 
+# Macs are shared by all repositories: push and pull request only run the Linux check. The Mac jobs run
+# in a started run: a bundle (bundle/**, started by the shared start queue), the night, a release, or by hand. Only
+# that run is named `test-scope (full)`; without it nothing is merged, pull requests from forks included.
 on:
   push:
-    branches: ['**']
+    branches: [main, 'bundle/**']
   pull_request:
   workflow_dispatch:
 
@@ -13,13 +16,13 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   project:
     name: XcodeGen drift check
-    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name != github.repository)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
     timeout-minutes: 20
     steps:
@@ -45,7 +48,7 @@ jobs:
 
   packages:
     name: Swift packages (${{ matrix.package }})
-    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name != github.repository)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
     timeout-minutes: 30
     strategy:
@@ -68,7 +71,7 @@ jobs:
   # The Mac app is only ever started on a runner: review pictures of every state without windows on anybody's desk.
   ui-mac:
     name: UI tests DocsMac
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
     timeout-minutes: 30
     steps:
@@ -91,7 +94,7 @@ jobs:
 
   build:
     name: Build ${{ matrix.scheme }}
-    if: github.event_name != 'pull_request' || (!github.event.pull_request.draft && github.event.pull_request.head.repo.full_name != github.repository)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
     timeout-minutes: 60
     strategy:
@@ -100,8 +103,6 @@ jobs:
         include:
           - scheme: DocsIOS
             destination: generic/platform=iOS Simulator
-          - scheme: DocsMac
-            destination: platform=macOS
           - scheme: DocsWatch
             destination: generic/platform=watchOS Simulator
     steps:
@@ -114,31 +115,42 @@ jobs:
 
   ui:
     name: UI tests DocsIOS (iPhone simulator)
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ${{ vars.APPLE_RUNNER || 'xcode-27' }}
-    timeout-minutes: 60
+    # A slow hosted Mac needs more than an hour for iPhone, iPad and Watch; a cut-off job uploads nothing.
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
         with:
           persist-credentials: false
+      # A simulator that is still booting makes a slow hosted Mac time out app launches and stall the test
+      # runner: boot it completely first, one at a time.
       - name: Test (unsigned)
         run: |
+          xcrun simctl bootstatus 'iPhone 18 Pro' -b
           xcodebuild test -project LabHubApple.xcodeproj -scheme DocsIOS \
             -destination 'platform=iOS Simulator,name=iPhone 18 Pro' -derivedDataPath "$RUNNER_TEMP/dd" \
             -resultBundlePath "$RUNNER_TEMP/result.xcresult" -collect-test-diagnostics never \
-            -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO
+            -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO
       - name: Connection page on iPad (screens and accessibility audit)
         if: ${{ !cancelled() }}
         run: |
-          # A cold second simulator can stall or crash the test runner before it starts: boot it fully first.
           xcrun simctl shutdown all
-          xcrun simctl boot 'iPad Pro 11-inch (M5)'
           xcrun simctl bootstatus 'iPad Pro 11-inch (M5)' -b
-          xcodebuild test -project LabHubApple.xcodeproj -scheme DocsIOS \
-            -destination 'platform=iOS Simulator,name=iPad Pro 11-inch (M5)' -derivedDataPath "$RUNNER_TEMP/dd" \
-            -only-testing:DocsIOSUITests/DocsLaunchUITests/testConnectionFlowInLightDarkAndLargeText \
-            -resultBundlePath "$RUNNER_TEMP/ipad.xcresult" -collect-test-diagnostics never \
-            -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO
+          run_tests() {
+            rm -rf "$RUNNER_TEMP/ipad.xcresult"
+            xcodebuild test -project LabHubApple.xcodeproj -scheme DocsIOS \
+              -destination 'platform=iOS Simulator,name=iPad Pro 11-inch (M5)' -derivedDataPath "$RUNNER_TEMP/dd" \
+              -only-testing:DocsIOSUITests/DocsLaunchUITests/testConnectionFlowInLightDarkAndLargeText \
+              -only-testing:DocsIOSUITests/DocsLaunchUITests/testLargestTextWithKeyboardKeepsEveryTextReadable \
+              -only-testing:DocsIOSUITests/DocsLaunchUITests/testSidebarListsOnlyEntriesThatDoSomething \
+              -resultBundlePath "$RUNNER_TEMP/ipad.xcresult" -collect-test-diagnostics never \
+              -parallel-testing-enabled NO -retry-tests-on-failure -test-iterations 2 CODE_SIGNING_ALLOWED=NO 2>&1 |
+              tee "$RUNNER_TEMP/ipad.log"
+            return "${PIPESTATUS[0]}"
+          }
+          # Only a runner that never started is run again; a failing test stays failed.
+          run_tests || { grep -q 'never finished bootstrapping' "$RUNNER_TEMP/ipad.log" && run_tests; }
       # Review pictures: the screens the UI test attached, plus the Watch app.
       - name: Export screens
         if: ${{ !cancelled() }}
@@ -177,5 +189,31 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: result
-          path: ${{ runner.temp }}/result.xcresult
+          path: |
+            ${{ runner.temp }}/result.xcresult
+            ${{ runner.temp }}/ipad.xcresult
           retention-days: 3
+
+  linux:
+    name: Linux check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 -B scripts/test_linux_check.py
+      - run: python3 -I scripts/linux_check.py docs
+
+  verdict:
+    name: ${{ github.event_name == 'workflow_dispatch' && 'test-scope' || 'linux-check' }} (full)
+    needs: [linux, project, packages, ui-mac, build, ui]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+          MAC_RUN: ${{ github.event_name == 'workflow_dispatch' }}
+        run: python3 -I scripts/linux_check.py gate
