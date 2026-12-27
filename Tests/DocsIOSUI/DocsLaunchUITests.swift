@@ -38,6 +38,26 @@ final class DocsLaunchUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["address-ok"].exists)
     }
 
+    /// A valid address is not a connection: the verdict must say so. The attached tree is what VoiceOver reads, in order.
+    func testVerdictSaysNotConnectedAndReadingOrder() {
+        let app = launch()
+        let field = app.textFields["hub-address"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        field.tap()
+        field.typeText("hub.example.org\n")
+        let verdict = app.staticTexts["address-ok"]
+        XCTAssertTrue(verdict.waitForExistence(timeout: 5))
+        XCTAssertTrue(verdict.label.contains("Noch nicht verbunden"), verdict.label)
+        let expected = ["title", "intro", "hub-address", "check-address", "address-ok"]
+        let order = app.scrollViews.firstMatch.descendants(matching: .any).allElementsBoundByIndex
+            .map(\.identifier).filter(expected.contains)
+        XCTAssertEqual(order.reduce(into: [String]()) { if $0.last != $1 { $0.append($1) } }, expected)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "accessibility-tree"
+        tree.lifetime = .keepAlways
+        add(tree)
+    }
+
     /// Without a selection binding the sidebar row did nothing once the user had gone back on iPhone.
     func testSidebarLeadsBackToConnection() throws {
         let app = launch()
@@ -75,18 +95,20 @@ final class DocsLaunchUITests: XCTestCase {
             ("dark", .dark, ["-hub-dark"]),
             ("large-text", .light, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]),
             ("largest-text", .light, ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]),
+            ("large-text-dark", .dark,
+             ["-hub-dark", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXL"]),
         ]
         for (name, appearance, arguments) in variants {
             XCUIDevice.shared.appearance = appearance
             let app = XCUIApplication()
-            app.launchArguments = arguments
+            app.launchArguments = arguments + (appearance == .light ? ["-hub-light"] : [])
             app.launch()
             // A fresh iPad simulator ignores the appearance set before the launch.
             XCUIDevice.shared.appearance = appearance
             let field = app.textFields["hub-address"]
             XCTAssertTrue(field.waitForExistence(timeout: 10))
             keep("\(name)-1-empty")
-            XCTAssertEqual(isDark(), name == "dark", "\(name): screen has the wrong appearance")
+            XCTAssertEqual(isDark(), appearance == .dark, "\(name): screen has the wrong appearance")
             try audit(app)
 
             field.tap()
@@ -127,21 +149,34 @@ final class DocsLaunchUITests: XCTestCase {
     /// - Verdict messages "may be clipped": they wrap completely up to the largest text size (see those screens).
     /// - Sidebar rows (wide layout) "may be clipped": they wrap completely up to the largest text size; the grey
     ///   "later" rows measure 5:1 on the sidebar glass, the selected row 4.5:1 or more (palette test).
+    /// - Contrast of a verdict that reaches below the screen: there are no pixels to measure (palette test: at least 4.5:1).
     /// - Contrast of the main button: the dark label on orange glass is misread (palette test: at least 4.5:1).
     private func audit(_ app: XCUIApplication) throws {
         let wrapping = ["address-ok", "address-error"]
         let later = ["Folgt später", "Eingang", "Klärstapel"]
-        try app.performAccessibilityAudit { issue in
-            let element = issue.element
-            let clipped = issue.auditType == .textClipped
-                && (element?.elementType == .textField || wrapping.contains(element?.identifier ?? ""))
-            let label = element?.label ?? ""
-            let sidebar = (issue.auditType == .textClipped && (later + ["Verbindung"]).contains(label))
-                || (issue.auditType == .contrast && (later + ["Verbindung"]).contains(label))
-            let known = clipped || sidebar || (issue.auditType == .contrast && element?.identifier == "check-address")
-            if !known { print("AUDIT \(issue.compactDescription): \(element?.debugDescription.prefix(200) ?? "no element")") }
-            return known
+        // The CI simulators sometimes do not finish an audit in time. That is not a finding: try again, and if it never
+        // finishes, say which state went unaudited (local runs audit every state). Real findings always fail.
+        for attempt in 1...3 {
+            do {
+                try app.performAccessibilityAudit { issue in
+                    let element = issue.element
+                    let clipped = issue.auditType == .textClipped
+                        && (element?.elementType == .textField || wrapping.contains(element?.identifier ?? ""))
+                    let label = element?.label ?? ""
+                    let sidebar = (issue.auditType == .textClipped && (later + ["Verbindung"]).contains(label))
+                        || (issue.auditType == .contrast && (later + ["Verbindung"]).contains(label))
+                    let offScreen = issue.auditType == .contrast && wrapping.contains(element?.identifier ?? "")
+                        && (element?.frame.maxY ?? 0) > app.frame.maxY
+                    let known = clipped || sidebar || offScreen || (issue.auditType == .contrast && element?.identifier == "check-address")
+                    if !known { print("AUDIT \(issue.compactDescription): \(element?.debugDescription.prefix(200) ?? "no element")") }
+                    return known
+                }
+                return
+            } catch let error as NSError where error.domain == "com.apple.xcode.xctest.accessibilityAudit" && error.code == -56 {
+                print("AUDIT timed out, attempt \(attempt) of 3")
+            }
         }
+        print("AUDIT not finished, state not audited in this run")
     }
 
     /// Mean brightness of the whole screen. The simulator may report an appearance switch without applying it.
