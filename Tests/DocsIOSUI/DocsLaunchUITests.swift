@@ -139,21 +139,25 @@ final class DocsLaunchUITests: XCTestCase {
             let area = readableArea(app)
             XCTAssertLessThanOrEqual(message.frame.maxY, area.bottom + 1, "\(name): the message ends behind the keyboard")
             if message.frame.height <= area.bottom - area.top {
-                XCTAssertGreaterThanOrEqual(message.frame.minY, area.top - 1, "\(name): the message is not visible as a whole")
+                // Without a bar, `area.top` is the status bar row: clock and battery sit in its corners, so the
+                // leading of the first line may reach into it. A bar with buttons may not be overlapped at all.
+                let window = app.windows.firstMatch.frame
+                let covered = area.top == window.minY + 24 ? window.minY + 12 : area.top
+                XCTAssertGreaterThanOrEqual(message.frame.minY, covered - 1, "\(name): the message is not visible as a whole")
             }
             XCTAssertTrue(keyboard.exists, "\(name): the keyboard closed while reading")
             app.terminate()
         }
     }
 
-    /// Between the navigation bar and everything the keyboard covers. On the iPad the bar with undo and paste above
-    /// the keys is not part of the keyboard element.
     /// On a slow simulator the first tap can be lost, and typing without keyboard focus fails the test.
     private func focus(_ field: XCUIElement, in app: XCUIApplication) {
         field.tap()
         if !app.keyboards.firstMatch.waitForExistence(timeout: 10) { field.tap() }
     }
 
+    /// Between the navigation bar and everything the keyboard covers. On the iPad the bar with undo and paste above
+    /// the keys is not part of the keyboard element.
     private func readableArea(_ app: XCUIApplication) -> (top: CGFloat, bottom: CGFloat) {
         let window = app.windows.firstMatch.frame
         // Only bars that show something above the page: the iPad has the sidebar's own bar beside the column and an
