@@ -25,6 +25,13 @@ struct PaletteTests {
         }
     }
 
+    @Test("the empty field is distinguishable from its surroundings", arguments: [HubPalette.Scheme.light, .dark])
+    func fieldOutlineContrast(_ scheme: HubPalette.Scheme) {
+        let outline = HubPalette.fieldOutline.rgb(scheme)
+        #expect(outline.contrast(with: HubPalette.background.rgb(scheme)) >= 3)
+        #expect(outline.contrast(with: HubPalette.surface.rgb(scheme)) >= 3)
+    }
+
     @Test("the orange button fill carries its dark label at 4.5:1", arguments: [HubPalette.Scheme.light, .dark])
     func accentFill(_ scheme: HubPalette.Scheme) {
         #expect(HubPalette.accent.rgb(scheme).contrast(with: HubPalette.onAccent.rgb(scheme)) >= 4.5)

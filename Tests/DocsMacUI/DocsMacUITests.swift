@@ -6,10 +6,10 @@ final class DocsMacUITests: XCTestCase {
     override func setUp() { continueAfterFailure = false }
 
     func testConnectionPageLightAndDark() {
-        for (appearance, arguments) in [("light", [String]()), ("dark", ["-hub-dark"])] {
+        for (appearance, flag) in [("light", "-hub-light"), ("dark", "-hub-dark")] {
             let app = XCUIApplication()
             // The bare flag goes last, or AppKit takes the "YES" after it for a file to open and shows no window.
-            app.launchArguments = ["-ApplePersistenceIgnoreState", "YES"] + arguments
+            app.launchArguments = ["-ApplePersistenceIgnoreState", "YES", flag]
             app.launch()
             let field = app.textFields["hub-address"]
             XCTAssertTrue(field.waitForExistence(timeout: 30))
@@ -29,6 +29,29 @@ final class DocsMacUITests: XCTestCase {
             keep(app, "\(appearance)-3-valid")
             app.terminate()
         }
+    }
+
+    func testViewMenuCanHideAndShowSidebar() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ApplePersistenceIgnoreState", "YES"]
+        app.launch()
+        defer { app.terminate() }
+
+        let row = app.windows.firstMatch.staticTexts["Verbindung"]
+        XCTAssertTrue(row.waitForExistence(timeout: 20))
+        let viewMenu = app.menuBars.menuBarItems.matching(
+            NSPredicate(format: "label IN %@", ["View", "Darstellung"])
+        ).firstMatch
+        let sidebarCommand = viewMenu.menuItems.matching(
+            NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "Sidebar", "Seitenleiste")
+        ).firstMatch
+        viewMenu.click()
+        sidebarCommand.click()
+        XCTAssertTrue(row.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(app.textFields["hub-address"].exists)
+        viewMenu.click()
+        sidebarCommand.click()
+        XCTAssertTrue(row.waitForExistence(timeout: 5))
     }
 
     private func keep(_ app: XCUIApplication, _ name: String) {

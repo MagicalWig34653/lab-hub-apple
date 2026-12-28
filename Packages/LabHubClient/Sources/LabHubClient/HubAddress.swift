@@ -14,7 +14,7 @@ public struct HubAddress: Hashable, Sendable {
             switch self {
             case .empty: "Bitte die Adresse deines Hubs eingeben."
             case .invalid: "Das ist keine gültige Hub-Adresse. Beispiel: hub.beispiel.de"
-            case .insecureScheme: "Ohne Verschlüsselung (http) geht es nur im eigenen Netzwerk. Bitte https verwenden."
+            case .insecureScheme: "Außerhalb deines Netzwerks ist eine verschlüsselte Adresse nötig. Gib sie wie im Beispiel ein: hub.beispiel.de."
             }
         }
     }

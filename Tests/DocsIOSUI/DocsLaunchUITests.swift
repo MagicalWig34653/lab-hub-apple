@@ -35,6 +35,9 @@ final class DocsLaunchUITests: XCTestCase {
         field.typeText("http://hub.example.org")
         app.buttons["check-address"].tap()
         XCTAssertTrue(app.staticTexts["address-error"].waitForExistence(timeout: 5))
+        let message = app.staticTexts["address-error"].label
+        XCTAssertTrue(message.contains("hub.beispiel.de"), message)
+        XCTAssertFalse(message.contains("http"), message)
         XCTAssertFalse(app.staticTexts["address-ok"].exists)
     }
 
@@ -47,6 +50,7 @@ final class DocsLaunchUITests: XCTestCase {
         field.typeText("hub.example.org\n")
         let verdict = app.staticTexts["address-ok"]
         XCTAssertTrue(verdict.waitForExistence(timeout: 5))
+        XCTAssertTrue(verdict.label.contains("Die Schreibweise stimmt"), verdict.label)
         XCTAssertTrue(verdict.label.contains("Noch nicht verbunden"), verdict.label)
         let expected = ["title", "intro", "hub-address", "check-address", "address-ok"]
         let order = app.scrollViews.firstMatch.descendants(matching: .any).allElementsBoundByIndex

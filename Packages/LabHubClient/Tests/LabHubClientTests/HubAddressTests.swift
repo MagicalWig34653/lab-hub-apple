@@ -43,6 +43,12 @@ struct HubAddressTests {
         #expect(throws: HubAddress.Failure.insecureScheme) { try HubAddress(input) }
     }
 
+    @Test("the message explains how to fix an unencrypted address")
+    func insecureAddressMessage() {
+        #expect(HubAddress.Failure.insecureScheme.message ==
+                "Außerhalb deines Netzwerks ist eine verschlüsselte Adresse nötig. Gib sie wie im Beispiel ein: hub.beispiel.de.")
+    }
+
     @Test("empty input is rejected", arguments: ["", "   ", "\n"])
     func empty(_ input: String) {
         #expect(throws: HubAddress.Failure.empty) { try HubAddress(input) }
