@@ -24,6 +24,7 @@
 		B3CC9DC75CCB1550C2ED4434 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = D83583A1E5E3CF58E2ED3888 /* Assets.xcassets */; };
 		C47386268EAEB28F51DC5A9B /* DocsLaunchUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DD95881E65701FD293F0BB5F /* DocsLaunchUITests.swift */; };
 		C6AEE3473CF7D2DC0B8A184B /* DocsRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE1EC53E87A914842F5D023F /* DocsRootView.swift */; };
+		E09BAED38F1A41B3A0665E56 /* DocsWindowUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D5D1F6ECAB70A86A90555FE4 /* DocsWindowUITests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -77,6 +78,7 @@
 		AD2B75E0E64C30D7A7C46DE8 /* DocsIOSUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = DocsIOSUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B09C16CB372C09DD6B5B7A72 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B0DFE90EEBDC54DEB5258345 /* DocsMacUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DocsMacUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D5D1F6ECAB70A86A90555FE4 /* DocsWindowUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsWindowUITests.swift; sourceTree = "<group>"; };
 		D83583A1E5E3CF58E2ED3888 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		DD95881E65701FD293F0BB5F /* DocsLaunchUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsLaunchUITests.swift; sourceTree = "<group>"; };
 		EE1EC53E87A914842F5D023F /* DocsRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DocsRootView.swift; sourceTree = "<group>"; };
@@ -185,6 +187,7 @@
 			isa = PBXGroup;
 			children = (
 				5350DF11A2F8801B5A06BBD8 /* DocsMacUITests.swift */,
+				D5D1F6ECAB70A86A90555FE4 /* DocsWindowUITests.swift */,
 			);
 			name = DocsMacUI;
 			path = Tests/DocsMacUI;
@@ -401,6 +404,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8C22549D72C5D5ED70B20B82 /* DocsMacUITests.swift in Sources */,
+				E09BAED38F1A41B3A0665E56 /* DocsWindowUITests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
