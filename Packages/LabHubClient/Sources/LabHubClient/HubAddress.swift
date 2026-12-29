@@ -13,7 +13,7 @@ public struct HubAddress: Hashable, Sendable {
         public var message: String {
             switch self {
             case .empty: "Bitte die Adresse deines Hubs eingeben."
-            case .invalid: "Das ist keine gültige Hub-Adresse. Beispiel: hub.beispiel.de"
+            case .invalid: "Das ist keine gültige Hub-Adresse. Gib sie wie im Beispiel ein."
             case .insecureScheme: "Außerhalb deines Netzwerks ist eine verschlüsselte Adresse nötig. Gib sie wie im Beispiel ein."
             }
         }

@@ -43,6 +43,19 @@ final class DocsLaunchUITests: XCTestCase {
         XCTAssertFalse(app.staticTexts["address-ok"].exists)
     }
 
+    func testInvalidAddressRefersToExampleWithoutRepeatingIt() {
+        let app = launch()
+        let field = app.textFields["hub-address"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        focus(field, in: app)
+        field.typeText("ftp://hub.example.org\n")
+        let message = app.staticTexts["address-error"]
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        XCTAssertTrue(message.label.contains("wie im Beispiel"), message.label)
+        XCTAssertFalse(message.label.contains("hub.beispiel.de"), message.label)
+        XCTAssertTrue(app.staticTexts["address-example"].exists)
+    }
+
     /// A valid address is not a connection: the verdict must say so. The attached tree is what VoiceOver reads, in order.
     func testVerdictSaysNotConnectedAndReadingOrder() {
         let app = launch()
