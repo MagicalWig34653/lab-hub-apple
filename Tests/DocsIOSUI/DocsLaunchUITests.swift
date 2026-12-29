@@ -35,7 +35,25 @@ final class DocsLaunchUITests: XCTestCase {
         field.typeText("http://hub.example.org")
         app.buttons["check-address"].tap()
         XCTAssertTrue(app.staticTexts["address-error"].waitForExistence(timeout: 5))
+        let message = app.staticTexts["address-error"].label
+        // The example already stands under the field, the message only points to it.
+        XCTAssertTrue(message.contains("wie im Beispiel"), message)
+        XCTAssertFalse(message.contains("hub.beispiel.de"), message)
+        XCTAssertFalse(message.contains("http"), message)
         XCTAssertFalse(app.staticTexts["address-ok"].exists)
+    }
+
+    func testInvalidAddressRefersToExampleWithoutRepeatingIt() {
+        let app = launch()
+        let field = app.textFields["hub-address"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        focus(field, in: app)
+        field.typeText("ftp://hub.example.org\n")
+        let message = app.staticTexts["address-error"]
+        XCTAssertTrue(message.waitForExistence(timeout: 5))
+        XCTAssertTrue(message.label.contains("wie im Beispiel"), message.label)
+        XCTAssertFalse(message.label.contains("hub.beispiel.de"), message.label)
+        XCTAssertTrue(app.staticTexts["address-example"].exists)
     }
 
     /// A valid address is not a connection: the verdict must say so. The attached tree is what VoiceOver reads, in order.
@@ -47,6 +65,9 @@ final class DocsLaunchUITests: XCTestCase {
         field.typeText("hub.example.org\n")
         let verdict = app.staticTexts["address-ok"]
         XCTAssertTrue(verdict.waitForExistence(timeout: 5))
+        XCTAssertTrue(verdict.label.contains("Die Schreibweise stimmt"), verdict.label)
+        // On its own line, or a narrow screen tears the address apart after "https://".
+        XCTAssertTrue(verdict.label.contains("\nhttps://hub.example.org"), verdict.label)
         XCTAssertTrue(verdict.label.contains("Noch nicht verbunden"), verdict.label)
         let expected = ["title", "intro", "hub-address", "check-address", "address-ok"]
         let order = app.scrollViews.firstMatch.descendants(matching: .any).allElementsBoundByIndex

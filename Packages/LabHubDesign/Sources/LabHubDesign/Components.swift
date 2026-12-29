@@ -51,7 +51,8 @@ private struct HubField: ViewModifier {
     @FocusState private var focused: Bool
 
     func body(content: Content) -> some View {
-        content
+        let outline = contrast == .increased ? HubPalette.secondaryText : HubPalette.fieldOutline
+        return content
             .textFieldStyle(.plain)
             .focused($focused)
             .padding(.horizontal, 14)
@@ -61,8 +62,7 @@ private struct HubField: ViewModifier {
             // The focus ring of the plain style is missing, so the neutral line gets stronger; no colored edge.
             .overlay {
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(focused ? HubPalette.text : HubPalette.secondaryText, lineWidth: focused ? 2 : 1)
-                    .opacity(focused || contrast == .increased ? 1 : 0.6)
+                    .strokeBorder(focused ? HubPalette.text : outline, lineWidth: focused ? 2 : 1)
             }
             // The whole plate is the hit region, not only the line of text.
             .contentShape(Rectangle())

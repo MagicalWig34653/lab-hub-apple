@@ -14,6 +14,7 @@ struct DocsApp: App {
         }
         #if os(macOS)
         .windowResizability(.contentMinSize)
+        .commands { SidebarCommands() }
         #endif
     }
 

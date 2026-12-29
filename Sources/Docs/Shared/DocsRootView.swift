@@ -78,7 +78,7 @@ private struct ConnectionView: View {
                     .foregroundStyle(HubPalette.text)
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityIdentifier("title")
-                Text("Verbinde die App mit deinem Lab Hub.")
+                Text("Prüfe die Adresse deines Lab Hubs.")
                     .foregroundStyle(HubPalette.secondaryText)
                     .accessibilityIdentifier("intro")
                 // Label and example are texts of their own: they stay while typing and wrap at large text sizes,
@@ -164,7 +164,7 @@ private struct ConnectionView: View {
         var url = AttributedString(address.baseURL.absoluteString)
         // No language, no hyphenation: a hyphen inside an address looks like part of it.
         url.languageIdentifier = "zxx"
-        return AttributedString("Adresse ist gültig: ") + url
+        return AttributedString("Die Schreibweise stimmt:\n") + url
             + AttributedString("\nNoch nicht verbunden: Die Anmeldung gibt es in dieser Version noch nicht.")
     }
 
@@ -176,7 +176,7 @@ private struct ConnectionView: View {
         withAnimation(HubMotion.control(reduceMotion: reduceMotion)) { result = checked }
         // VoiceOver does not notice new text below the button by itself.
         switch checked {
-        case .success: AccessibilityNotification.Announcement("Adresse ist gültig. Noch nicht verbunden.").post()
+        case .success: AccessibilityNotification.Announcement("Die Schreibweise stimmt. Noch nicht verbunden.").post()
         case .failure(let failure): AccessibilityNotification.Announcement(failure.message).post()
         }
     }

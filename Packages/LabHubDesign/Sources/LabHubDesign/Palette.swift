@@ -45,6 +45,8 @@ public enum HubPalette {
     public static let background = HubColorToken(light: RGB(hex: 0xE6ECEC), dark: RGB(hex: 0x0B1113))
     /// Fields and plates on the background.
     public static let surface = HubColorToken(light: RGB(hex: 0xF9FBFB), dark: RGB(hex: 0x141D20))
+    /// Boundary of an empty field against both the field and the page.
+    static let fieldOutline = HubColorToken(light: RGB(hex: 0x73868A), dark: RGB(hex: 0x81989C))
     public static let text = HubColorToken(light: RGB(hex: 0x14292D), dark: RGB(hex: 0xE9F3F3))
     public static let secondaryText = HubColorToken(light: RGB(hex: 0x4A6066), dark: RGB(hex: 0x9FB4B8))
     /// Orange fill of the main action. Its label is `onAccent`, never white.
