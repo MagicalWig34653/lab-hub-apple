@@ -51,6 +51,8 @@ final class DocsLaunchUITests: XCTestCase {
         let verdict = app.staticTexts["address-ok"]
         XCTAssertTrue(verdict.waitForExistence(timeout: 5))
         XCTAssertTrue(verdict.label.contains("Die Schreibweise stimmt"), verdict.label)
+        // On its own line, or a narrow screen tears the address apart after "https://".
+        XCTAssertTrue(verdict.label.contains("\nhttps://hub.example.org"), verdict.label)
         XCTAssertTrue(verdict.label.contains("Noch nicht verbunden"), verdict.label)
         let expected = ["title", "intro", "hub-address", "check-address", "address-ok"]
         let order = app.scrollViews.firstMatch.descendants(matching: .any).allElementsBoundByIndex

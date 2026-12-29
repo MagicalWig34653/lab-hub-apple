@@ -172,7 +172,7 @@ private struct ConnectionView: View {
         var url = AttributedString(address.baseURL.absoluteString)
         // No language, no hyphenation: a hyphen inside an address looks like part of it.
         url.languageIdentifier = "zxx"
-        return AttributedString("Die Schreibweise stimmt: ") + url
+        return AttributedString("Die Schreibweise stimmt:\n") + url
             + AttributedString("\nNoch nicht verbunden: Die Anmeldung gibt es in dieser Version noch nicht.")
     }
 
