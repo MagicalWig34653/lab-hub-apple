@@ -25,18 +25,10 @@ struct DocsRootView: View {
         NavigationSplitView(preferredCompactColumn: $column) {
             // Inbox and review stack join the list once they are built (APP-M1): no rows that do nothing.
             List(selection: $page) {
-                HStack {
-                    Label("Verbindung", systemImage: "network")
-                    Spacer(minLength: 4)
-                    if page == .connection {
-                        Image(systemName: "checkmark")
-                            .font(.footnote.weight(.semibold))
-                            .accessibilityHidden(true)
-                    }
-                }
-                // Beside the page the unfocused row turns gray in dark mode, where the orange glyph only reaches 2.6:1.
-                .listItemTint(scheme == .dark && !narrow ? .fixed(HubPalette.text.color(.dark)) : nil)
-                .tag(Page.connection)
+                Label("Verbindung", systemImage: "network")
+                    // Beside the page the unfocused row turns gray in dark mode, where the orange glyph only reaches 2.6:1.
+                    .listItemTint(scheme == .dark && !narrow ? .fixed(HubPalette.text.color(.dark)) : nil)
+                    .tag(Page.connection)
             }
             .fontWeight(.medium)
             .tint(HubPalette.selection)

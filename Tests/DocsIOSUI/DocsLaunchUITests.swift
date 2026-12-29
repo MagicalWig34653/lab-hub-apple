@@ -36,7 +36,9 @@ final class DocsLaunchUITests: XCTestCase {
         app.buttons["check-address"].tap()
         XCTAssertTrue(app.staticTexts["address-error"].waitForExistence(timeout: 5))
         let message = app.staticTexts["address-error"].label
-        XCTAssertTrue(message.contains("hub.beispiel.de"), message)
+        // The example already stands under the field, the message only points to it.
+        XCTAssertTrue(message.contains("wie im Beispiel"), message)
+        XCTAssertFalse(message.contains("hub.beispiel.de"), message)
         XCTAssertFalse(message.contains("http"), message)
         XCTAssertFalse(app.staticTexts["address-ok"].exists)
     }
