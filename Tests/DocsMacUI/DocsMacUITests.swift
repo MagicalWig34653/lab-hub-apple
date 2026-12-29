@@ -40,11 +40,9 @@ final class DocsMacUITests: XCTestCase {
         let row = app.windows.firstMatch.staticTexts["Verbindung"]
         XCTAssertTrue(row.waitForExistence(timeout: 20))
         let viewMenu = app.menuBars.menuBarItems.matching(
-            NSPredicate(format: "label IN %@", ["View", "Darstellung"])
+            NSPredicate(format: "title IN %@", ["View", "Darstellung"])
         ).firstMatch
-        let sidebarCommand = viewMenu.menuItems.matching(
-            NSPredicate(format: "label CONTAINS[c] %@ OR label CONTAINS[c] %@", "Sidebar", "Seitenleiste")
-        ).firstMatch
+        let sidebarCommand = viewMenu.menuItems["toggleSidebar:"]
         viewMenu.click()
         sidebarCommand.click()
         XCTAssertTrue(row.waitForNonExistence(timeout: 5))
