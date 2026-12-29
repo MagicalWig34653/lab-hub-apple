@@ -32,7 +32,7 @@ public struct HubColorToken: ShapeStyle, Sendable {
         return Color(red: value.red, green: value.green, blue: value.blue)
     }
 
-    public func resolve(in environment: EnvironmentValues) -> some ShapeStyle {
+    public func resolve(in environment: EnvironmentValues) -> Color {
         color(environment.colorScheme == .dark ? .dark : .light)
     }
 }
