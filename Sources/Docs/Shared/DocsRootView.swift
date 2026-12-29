@@ -95,6 +95,9 @@ private struct ConnectionView: View {
                 }
                 Button("Adresse prüfen", action: check)
                     .hubPrimaryButton()
+                    #if os(macOS)
+                    .keyboardShortcut(.defaultAction)
+                    #endif
                     .accessibilityIdentifier("check-address")
                 status
             }

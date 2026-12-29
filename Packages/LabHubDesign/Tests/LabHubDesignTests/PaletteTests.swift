@@ -1,9 +1,23 @@
 import CoreText
+import SwiftUI
 import Testing
 @testable import LabHubDesign
 
 @Suite("HubPalette")
 struct PaletteTests {
+    @Test("increased contrast preserves the checked token colors", arguments: [HubPalette.Scheme.light, .dark])
+    func increasedContrast(_ scheme: HubPalette.Scheme) {
+        var standard = EnvironmentValues()
+        standard.colorScheme = scheme == .light ? .light : .dark
+        var increased = standard
+        increased._colorSchemeContrast = .increased
+        for token in [HubPalette.background, HubPalette.surface, HubPalette.fieldOutline, HubPalette.text,
+                      HubPalette.secondaryText, HubPalette.accent, HubPalette.onAccent, HubPalette.danger, HubPalette.success] {
+            let normal = token.resolve(in: standard).resolve(in: standard)
+            let high = token.resolve(in: increased).resolve(in: increased)
+            #expect(normal == high)
+        }
+    }
     @Test("tokens carry the lab glass values of the catalogue", arguments: [
         (HubPalette.background, 0xE6ECEC, 0x0B1113), (HubPalette.surface, 0xF9FBFB, 0x141D20),
         (HubPalette.text, 0x14292D, 0xE9F3F3), (HubPalette.secondaryText, 0x4A6066, 0x9FB4B8),
