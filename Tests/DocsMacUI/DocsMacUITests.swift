@@ -52,6 +52,28 @@ final class DocsMacUITests: XCTestCase {
         XCTAssertTrue(row.waitForExistence(timeout: 5))
     }
 
+    func testKeyboardAndHoverOnConnectionPage() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-ApplePersistenceIgnoreState", "YES", "-hub-light"]
+        app.launch()
+        defer { app.terminate() }
+        let field = app.textFields["hub-address"]
+        let button = app.buttons["check-address"]
+        let sidebar = app.staticTexts["Verbindung"]
+        XCTAssertTrue(field.waitForExistence(timeout: 30))
+        field.click()
+        field.typeText("hub.example.org")
+        keep(app, "keyboard-field-focus")
+        field.typeKey(.tab, modifierFlags: [])
+        keep(app, "keyboard-after-tab")
+        app.typeKey(.return, modifierFlags: [])
+        XCTAssertTrue(app.staticTexts["address-ok"].waitForExistence(timeout: 10))
+        button.hover()
+        keep(app, "hover-primary-button")
+        sidebar.hover()
+        keep(app, "hover-sidebar")
+    }
+
     private func keep(_ app: XCUIApplication, _ name: String) {
         let attachment = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
         attachment.name = name
