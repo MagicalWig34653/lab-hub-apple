@@ -1,4 +1,5 @@
 import XCTest
+import Vision
 
 /// E2E of the connection page: real app, real shared package rules (no stubs).
 @MainActor
@@ -9,6 +10,30 @@ final class DocsLaunchUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         return app
+    }
+
+    func testLargestAddressDoesNotShowInsertedHyphen() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+        app.launch()
+        let field = app.textFields["hub-address"]
+        XCTAssertTrue(field.waitForExistence(timeout: 10))
+        focus(field, in: app)
+        field.typeText("http://hub.example.org\n")
+        XCTAssertTrue(app.staticTexts["address-error"].waitForExistence(timeout: 5))
+        reveal(field, in: app)
+        let screenshot = field.screenshot()
+        let attachment = XCTAttachment(screenshot: screenshot)
+        attachment.name = "largest-address-no-inserted-hyphen"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        request.usesLanguageCorrection = false
+        try VNImageRequestHandler(data: screenshot.pngRepresentation).perform([request])
+        let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+        XCTAssertTrue(lines.joined().contains("hub"), "Address was not recognized: \(lines)")
+        XCTAssertFalse(lines.contains { $0.contains("-") }, "A hyphen was inserted: \(lines)")
     }
 
     func testStartShowsTitleAndAddressField() {
