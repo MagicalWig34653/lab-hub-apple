@@ -181,9 +181,7 @@ final class DocsLaunchUITests: XCTestCase {
             // The frames are only meaningful once the rotation has arrived.
             let window = app.windows.firstMatch
             let turned = NSPredicate { _, _ in (window.frame.width > window.frame.height) == (orientation == .landscapeLeft) }
-            if UIDevice.current.userInterfaceIdiom == .phone {
-                wait(for: [XCTNSPredicateExpectation(predicate: turned, object: nil)], timeout: 10)
-            }
+            wait(for: [XCTNSPredicateExpectation(predicate: turned, object: nil)], timeout: 10)
             reveal(field, in: app)
             field.tap()
             let keyboard = app.keyboards.firstMatch
