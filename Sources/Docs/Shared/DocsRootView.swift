@@ -1,6 +1,9 @@
 import LabHubClient
 import LabHubDesign
 import SwiftUI
+#if os(iOS)
+import UIKit
+#endif
 
 /// Empty shell of the "docs" app (APP-M0): checks the entered hub address with the shared `HubAddress` rules.
 /// Sign-in, scanner and inbox follow in APP-M1.
@@ -67,6 +70,9 @@ private struct ConnectionView: View {
     @State private var input = ""
     @State private var result: Result<HubAddress, HubAddress.Failure>?
     @FocusState private var editing: Bool
+    #if os(iOS)
+    @State private var editingWrappedAddress = false
+    #endif
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -129,7 +135,20 @@ private struct ConnectionView: View {
         }
     }
 
-    private var addressField: some View {
+    @ViewBuilder private var addressField: some View {
+        #if os(iOS)
+        if typeSize.isAccessibilitySize {
+            WrappingAddressField(text: $input, editing: $editingWrappedAddress, submit: check)
+                .hubField(editing: $editingWrappedAddress)
+        } else {
+            standardAddressField
+        }
+        #else
+        standardAddressField
+        #endif
+    }
+
+    private var standardAddressField: some View {
         // At accessibility text sizes the address wraps instead of ending in "…".
         TextField("", text: $input, axis: typeSize.isAccessibilitySize ? .vertical : .horizontal)
             // No hyphenation inside an address.
@@ -174,6 +193,9 @@ private struct ConnectionView: View {
     private func check() {
         // The keyboard would hide the verdict with large text or in landscape.
         editing = false
+        #if os(iOS)
+        editingWrappedAddress = false
+        #endif
         let checked: Result<HubAddress, HubAddress.Failure>
         do { checked = .success(try HubAddress(input)) } catch let failure as HubAddress.Failure { checked = .failure(failure) } catch { checked = .failure(.invalid) }
         withAnimation(HubMotion.control(reduceMotion: reduceMotion)) { result = checked }
@@ -184,3 +206,88 @@ private struct ConnectionView: View {
         }
     }
 }
+
+#if os(iOS)
+/// A native multiline editor with control over TextKit's line breaking.
+private struct WrappingAddressField: UIViewRepresentable {
+    @Binding var text: String
+    @Binding var editing: Bool
+    let submit: () -> Void
+
+    func makeUIView(context: Context) -> UITextView {
+        let view = UITextView(usingTextLayoutManager: true)
+        view.delegate = context.coordinator
+        view.backgroundColor = .clear
+        view.font = .preferredFont(forTextStyle: .body)
+        view.adjustsFontForContentSizeCategory = true
+        view.isScrollEnabled = false
+        view.textContainerInset = .zero
+        view.textContainer.lineFragmentPadding = 0
+        view.textLayoutManager?.usesHyphenation = false
+        view.textLayoutManager?.delegate = context.coordinator
+        view.autocorrectionType = .no
+        view.autocapitalizationType = .none
+        view.spellCheckingType = .no
+        view.smartDashesType = .no
+        view.smartQuotesType = .no
+        view.smartInsertDeleteType = .no
+        view.keyboardType = .URL
+        view.textContentType = .URL
+        view.returnKeyType = .go
+        view.accessibilityLabel = "Adresse des Hubs"
+        view.accessibilityIdentifier = "hub-address"
+        return view
+    }
+
+    func updateUIView(_ view: UITextView, context: Context) {
+        context.coordinator.field = self
+        let scheme: HubPalette.Scheme = context.environment.colorScheme == .dark ? .dark : .light
+        view.textColor = UIColor(HubPalette.text.color(scheme))
+        view.tintColor = UIColor(HubPalette.accentText.color(scheme))
+        if view.text != text { view.text = text }
+        if editing && !view.isFirstResponder {
+            view.becomeFirstResponder()
+        } else if !editing && view.isFirstResponder {
+            view.resignFirstResponder()
+        }
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
+        guard let width = proposal.width, width.isFinite, width > 0 else { return nil }
+        let size = uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
+        return CGSize(width: width, height: ceil(max(size.height, uiView.font?.lineHeight ?? 0)))
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(field: self) }
+
+    final class Coordinator: NSObject, UITextViewDelegate, NSTextLayoutManagerDelegate {
+        var field: WrappingAddressField
+
+        init(field: WrappingAddressField) { self.field = field }
+
+        func textViewDidChange(_ textView: UITextView) { field.text = textView.text }
+
+        nonisolated func textLayoutManager(
+            _ textLayoutManager: NSTextLayoutManager,
+            shouldBreakLineBefore location: any NSTextLocation,
+            hyphenating: Bool
+        ) -> Bool {
+            !hyphenating
+        }
+
+        func textViewDidBeginEditing(_ textView: UITextView) {
+            if !field.editing { field.editing = true }
+        }
+
+        func textViewDidEndEditing(_ textView: UITextView) {
+            if field.editing { field.editing = false }
+        }
+
+        func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
+            guard text == "\n" else { return true }
+            field.submit()
+            return false
+        }
+    }
+}
+#endif
