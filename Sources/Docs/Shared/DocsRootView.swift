@@ -69,6 +69,8 @@ struct DocsRootView: View {
 private struct ConnectionView: View {
     @State private var input = ""
     @State private var result: Result<HubAddress, HubAddress.Failure>?
+    /// The text `result` was given for.
+    @State private var checkedInput = ""
     @FocusState private var editing: Bool
     #if os(iOS)
     @State private var editingWrappedAddress = false
@@ -117,12 +119,14 @@ private struct ConnectionView: View {
         .scrollDismissesKeyboard(.interactively)
         #endif
         // A verdict belongs to the address it was given for.
-        .onChange(of: input) { old, new in
+        // The last keystroke and the return key can arrive in one update, so compare with what was checked,
+        // not with the previous text: that comparison removed the verdict right after it was set.
+        .onChange(of: input) { _, new in
             // A wrapping field takes the return key as a line break; here it means "check".
             if new.contains("\n") {
                 input = new.replacing("\n", with: "")
                 check()
-            } else if old.replacing("\n", with: "") != new {
+            } else if new != checkedInput {
                 result = nil
             }
         }
@@ -196,6 +200,7 @@ private struct ConnectionView: View {
         #if os(iOS)
         editingWrappedAddress = false
         #endif
+        checkedInput = input
         let checked: Result<HubAddress, HubAddress.Failure>
         do { checked = .success(try HubAddress(input)) } catch let failure as HubAddress.Failure { checked = .failure(failure) } catch { checked = .failure(.invalid) }
         withAnimation(HubMotion.control(reduceMotion: reduceMotion)) { result = checked }

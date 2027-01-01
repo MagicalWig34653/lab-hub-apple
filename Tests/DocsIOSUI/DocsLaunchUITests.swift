@@ -26,7 +26,7 @@ final class DocsLaunchUITests: XCTestCase {
             XCTAssertTrue(field.waitForExistence(timeout: 10))
             focus(field, in: app)
             field.typeText(address + "\n")
-            XCTAssertTrue(appears(app.staticTexts["address-error"], in: app))
+            XCTAssertTrue(app.staticTexts["address-error"].waitForExistence(timeout: 5))
             XCTAssertEqual(field.value as? String, address)
             reveal(app.staticTexts["title"], in: app)
             reveal(field, in: app)
@@ -176,7 +176,7 @@ final class DocsLaunchUITests: XCTestCase {
             focus(field, in: app)
             field.typeText("http://hub.example.org\n")
             let message = app.staticTexts["address-error"]
-            XCTAssertTrue(appears(message, in: app))
+            XCTAssertTrue(message.waitForExistence(timeout: 5))
             XCUIDevice.shared.orientation = orientation
             // The frames are only meaningful once the rotation has arrived.
             let window = app.windows.firstMatch
@@ -211,14 +211,6 @@ final class DocsLaunchUITests: XCTestCase {
     }
 
     /// On a slow simulator the first tap can be lost, and typing without keyboard focus fails the test.
-    /// At the largest text sizes the verdict starts far below the screen once the keyboard is gone, and such an
-    /// element is not always listed. Scroll to it as a user would before calling it missing.
-    private func appears(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-        if element.waitForExistence(timeout: 5) { return true }
-        app.swipeUp()
-        return element.waitForExistence(timeout: 5)
-    }
-
     private func focus(_ field: XCUIElement, in app: XCUIApplication) {
         field.tap()
         if !app.keyboards.firstMatch.waitForExistence(timeout: 10) { field.tap() }
@@ -328,7 +320,7 @@ final class DocsLaunchUITests: XCTestCase {
 
             focus(field, in: app)
             field.typeText("http://hub.example.org\n")
-            XCTAssertTrue(appears(app.staticTexts["address-error"], in: app))
+            XCTAssertTrue(app.staticTexts["address-error"].waitForExistence(timeout: 5))
             keep("\(name)-2-error")
             try audit(app)
 
@@ -337,7 +329,7 @@ final class DocsLaunchUITests: XCTestCase {
             XCTAssertTrue(field.waitForExistence(timeout: 10))
             focus(field, in: app)
             field.typeText("hub.example.org\n")
-            XCTAssertTrue(appears(app.staticTexts["address-ok"], in: app))
+            XCTAssertTrue(app.staticTexts["address-ok"].waitForExistence(timeout: 5))
             keep("\(name)-3-valid")
             try audit(app)
 
