@@ -377,7 +377,7 @@ final class DocsLaunchUITests: XCTestCase {
                         && (element?.frame.maxY ?? 0) > app.frame.maxY
                     var measured = false
                     if issue.auditType == .contrast, let element,
-                       ["address-label", "address-example"].contains(element.identifier) {
+                       ["title", "address-label", "address-example"].contains(element.identifier) {
                         let ratio = self.textContrast(element)
                         print("MEASURED \(element.identifier): \(ratio)")
                         measured = ratio >= 4.5
