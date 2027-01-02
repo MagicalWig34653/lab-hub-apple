@@ -193,6 +193,7 @@ final class DocsLaunchUITests: XCTestCase {
                 reveal(element, in: app)
                 keep("keyboard-\(name)-\(index)")
             }
+            showStartOfTallMessage(message, in: app, named: "keyboard-\(name)-message-start")
             // At the very end of the page the last line is above everything the keyboard covers.
             scrollToEnd(app)
             keep("keyboard-\(name)-end")
@@ -245,6 +246,26 @@ final class DocsLaunchUITests: XCTestCase {
             .withOffset(CGVector(dx: app.staticTexts["title"].frame.minX + 10, dy: (area.top + area.bottom) / 2 + step / 2))
         start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -step)),
                     withVelocity: .slow, thenHoldForDuration: 0.2)
+    }
+
+    /// A message taller than the readable area needs two pictures: its first line here, its last one at the end of
+    /// the page.
+    private func showStartOfTallMessage(_ message: XCUIElement, in app: XCUIApplication, named name: String) {
+        var area = readableArea(app)
+        guard message.frame.height > area.bottom - area.top else { return }
+        // Without a bar the status bar row is covered by clock and battery only at its corners.
+        var target = area.top
+        for _ in 0..<15 {
+            area = readableArea(app)
+            target = area.top
+            let offset = message.frame.minY - target
+            if offset >= 0 && offset <= 60 { break }
+            // Aim a little below the top. A drag shorter than the pan threshold does not scroll at all.
+            drag(app, by: copysign(max(40, min((area.bottom - area.top) * 0.6, abs(offset - 20))), offset - 20))
+        }
+        keep(name)
+        XCTAssertGreaterThanOrEqual(message.frame.minY, target - 1, "\(name): the first line is covered")
+        XCTAssertLessThanOrEqual(message.frame.minY, target + 60, "\(name): the first line is not at the top")
     }
 
     private func scrollToEnd(_ app: XCUIApplication) {
