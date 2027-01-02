@@ -1,4 +1,5 @@
 import XCTest
+import Vision
 
 /// E2E of the connection page: real app, real shared package rules (no stubs).
 @MainActor
@@ -9,6 +10,46 @@ final class DocsLaunchUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         return app
+    }
+
+    func testLargestAddressDoesNotShowInsertedHyphen() throws {
+        let address = "http://hub.example.org"
+        defer { XCUIDevice.shared.appearance = .light }
+        for (name, appearance) in [("light", XCUIDevice.Appearance.light), ("dark", .dark)] {
+            XCUIDevice.shared.appearance = appearance
+            let app = XCUIApplication()
+            app.launchArguments = ["-hub-\(name)", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+            app.launch()
+            defer { app.terminate() }
+            XCUIDevice.shared.appearance = appearance
+            let field = addressField(in: app)
+            XCTAssertTrue(field.waitForExistence(timeout: 10))
+            focus(field, in: app)
+            field.typeText(address + "\n")
+            XCTAssertTrue(app.staticTexts["address-error"].waitForExistence(timeout: 5))
+            XCTAssertEqual(field.value as? String, address)
+            reveal(app.staticTexts["title"], in: app)
+            reveal(field, in: app)
+            XCTAssertEqual(isDark(), appearance == .dark)
+            keep("largest-address-\(name)")
+
+            let screenshot = field.screenshot()
+            let attachment = XCTAttachment(screenshot: screenshot)
+            attachment.name = "largest-address-field-\(name)"
+            attachment.lifetime = .keepAlways
+            add(attachment)
+            let request = VNRecognizeTextRequest()
+            request.recognitionLevel = .accurate
+            request.usesLanguageCorrection = false
+            try VNImageRequestHandler(data: screenshot.pngRepresentation).perform([request])
+            let lines = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+            XCTAssertFalse(lines.contains { $0.contains("-") }, "A hyphen was inserted: \(lines)")
+            XCTAssertEqual(lines.joined(), address, "The whole address must be readable: \(lines)")
+        }
+    }
+
+    private func addressField(in app: XCUIApplication) -> XCUIElement {
+        app.descendants(matching: .any).matching(identifier: "hub-address").firstMatch
     }
 
     func testStartShowsTitleAndAddressField() {
@@ -130,7 +171,7 @@ final class DocsLaunchUITests: XCTestCase {
             let app = XCUIApplication()
             app.launchArguments = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
             app.launch()
-            let field = app.textFields["hub-address"]
+            let field = addressField(in: app)
             XCTAssertTrue(field.waitForExistence(timeout: 10))
             focus(field, in: app)
             field.typeText("http://hub.example.org\n")
@@ -140,9 +181,7 @@ final class DocsLaunchUITests: XCTestCase {
             // The frames are only meaningful once the rotation has arrived.
             let window = app.windows.firstMatch
             let turned = NSPredicate { _, _ in (window.frame.width > window.frame.height) == (orientation == .landscapeLeft) }
-            if UIDevice.current.userInterfaceIdiom == .phone {
-                wait(for: [XCTNSPredicateExpectation(predicate: turned, object: nil)], timeout: 10)
-            }
+            wait(for: [XCTNSPredicateExpectation(predicate: turned, object: nil)], timeout: 10)
             reveal(field, in: app)
             field.tap()
             let keyboard = app.keyboards.firstMatch
@@ -273,7 +312,7 @@ final class DocsLaunchUITests: XCTestCase {
             app.launch()
             // A fresh iPad simulator ignores the appearance set before the launch.
             XCUIDevice.shared.appearance = appearance
-            let field = app.textFields["hub-address"]
+            let field = addressField(in: app)
             XCTAssertTrue(field.waitForExistence(timeout: 10))
             keep("\(name)-1-empty")
             XCTAssertEqual(isDark(), appearance == .dark, "\(name): screen has the wrong appearance")
@@ -338,7 +377,7 @@ final class DocsLaunchUITests: XCTestCase {
                         && (element?.frame.maxY ?? 0) > app.frame.maxY
                     var measured = false
                     if issue.auditType == .contrast, let element,
-                       ["address-label", "address-example"].contains(element.identifier) {
+                       ["title", "address-label", "address-example"].contains(element.identifier) {
                         let ratio = self.textContrast(element)
                         print("MEASURED \(element.identifier): \(ratio)")
                         measured = ratio >= 4.5

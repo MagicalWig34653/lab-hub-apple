@@ -12,7 +12,10 @@ extension View {
     public func hubPrimaryButton() -> some View { modifier(HubPrimaryButton()) }
 
     /// A native text field on a plate with a fine neutral line.
-    public func hubField() -> some View { modifier(HubField()) }
+    public func hubField() -> some View { modifier(HubField(editing: nil)) }
+
+    /// The same plate for an editor that manages focus itself.
+    public func hubField(editing: Binding<Bool>) -> some View { modifier(HubField(editing: editing)) }
 }
 
 private struct HubPrimaryButton: ViewModifier {
@@ -47,11 +50,13 @@ private struct HubMacPrimaryButton: ButtonStyle {
 #endif
 
 private struct HubField: ViewModifier {
+    let editing: Binding<Bool>?
     @Environment(\.colorSchemeContrast) private var contrast
     @FocusState private var focused: Bool
 
     func body(content: Content) -> some View {
         let outline = contrast == .increased ? HubPalette.secondaryText : HubPalette.fieldOutline
+        let isEditing = editing?.wrappedValue ?? focused
         return content
             .textFieldStyle(.plain)
             .focused($focused)
@@ -62,10 +67,12 @@ private struct HubField: ViewModifier {
             // The focus ring of the plain style is missing, so the neutral line gets stronger; no colored edge.
             .overlay {
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(focused ? HubPalette.text : outline, lineWidth: focused ? 2 : 1)
+                    .strokeBorder(isEditing ? HubPalette.text : outline, lineWidth: isEditing ? 2 : 1)
             }
             // The whole plate is the hit region, not only the line of text.
             .contentShape(Rectangle())
-            .onTapGesture { focused = true }
+            .onTapGesture {
+                if let editing { editing.wrappedValue = true } else { focused = true }
+            }
     }
 }
